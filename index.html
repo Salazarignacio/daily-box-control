@@ -17,9 +17,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Daily Box Control</title>
     <script>
-      // Paleta de colores que manda el POS (?paleta=...), aplicada antes de pintar
+      // Paleta de colores aplicada antes de pintar: la que manda el POS (?paleta=)
+      // o, abierta directo, la que se eligió en este dispositivo
       try {
-        var paleta = new URLSearchParams(location.search).get("paleta");
+        var paleta = new URLSearchParams(location.search).get("paleta") || localStorage.getItem("paleta");
         if (paleta) document.documentElement.dataset.paleta = paleta;
       } catch (e) {}
     </script>

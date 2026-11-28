@@ -6,17 +6,22 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/Login/ProtectedRoute";
 import Login from "./components/Login/Login";
 import { seedTestUsers } from "./utils/seedUsers";
+import ControlesTema from "./components/ControlesTema/ControlesTema";
+import { dentroDelPos, temaInicial, temaElegido, guardarTema, aplicarPaleta } from "./utils/tema";
 
 export const ThemeContext = createContext();
 
 function App() {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const themeParam = urlParams.get("theme");
-    if (themeParam === "dark") return true;
-    if (themeParam === "light") return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  // Dentro del POS manda el POS; abierta directo, se usa lo guardado o el modo del sistema
+  const [isDarkMode, setIsDarkMode] = useState(temaInicial);
+  const [enPos] = useState(dentroDelPos);
+
+  const cambiarTema = () => {
+    setIsDarkMode((oscuro) => {
+      guardarTema(!oscuro);
+      return !oscuro;
+    });
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -30,7 +35,7 @@ function App() {
     const handleMessage = (e) => {
       if (e.data && e.data.type === "THEME_CHANGE") {
         if (e.data.theme) setIsDarkMode(e.data.theme === "dark");
-        if (e.data.paleta) document.documentElement.dataset.paleta = e.data.paleta;
+        if (e.data.paleta) aplicarPaleta(e.data.paleta);
       }
     };
     window.addEventListener("message", handleMessage);
@@ -41,9 +46,8 @@ function App() {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     
     const handleChange = (e) => {
-      // Solo actualizamos desde el sistema si no hay parámetro de url forzado
-      const urlParams = new URLSearchParams(window.location.search);
-      if (!urlParams.get("theme")) {
+      // Se sigue el modo del sistema solo si nadie eligió el tema a mano
+      if (!temaElegido()) {
         setIsDarkMode(e.matches);
       }
     };
@@ -74,6 +78,7 @@ function App() {
   return (
     <AuthProvider>
       <ThemeContext.Provider value={{ isDarkMode, isModalOpen, setIsModalOpen }}>
+        {!enPos && <ControlesTema isDarkMode={isDarkMode} onCambiarTema={cambiarTema} />}
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<Login />} />

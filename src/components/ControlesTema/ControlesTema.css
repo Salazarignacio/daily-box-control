@@ -1,0 +1,132 @@
+/* Botones de modo oscuro y paleta (iguales a los del POS) */
+.controles-tema {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top, 0px));
+  right: max(22px, env(safe-area-inset-right, 0px));
+  z-index: 900; /* debajo de los formularios y cartel del día */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-tema-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 1.3rem;
+  background: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
+}
+.control-tema-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+.control-tema-btn:focus-visible,
+.paleta-opcion:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+body.dark-mode .control-tema-btn {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.paleta-selector {
+  position: relative;
+}
+.paleta-btn {
+  color: var(--acento);
+}
+
+.paleta-menu {
+  position: absolute;
+  top: 56px;
+  right: 0;
+  width: 230px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--card-bg);
+  color: var(--text-main);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(var(--acento-rgb), 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.paleta-menu-titulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+  padding: 4px 8px 6px;
+}
+.paleta-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.paleta-opcion:hover {
+  background: rgba(var(--acento-rgb), 0.06);
+}
+.paleta-opcion[aria-checked="true"] {
+  background: rgba(var(--acento-rgb), 0.12);
+  font-weight: 700;
+}
+.paleta-check {
+  margin-left: auto;
+  color: var(--acento);
+  font-weight: 800;
+}
+.paleta-muestras {
+  display: flex;
+  flex: none;
+}
+.paleta-muestras i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--card-bg);
+  margin-left: -5px;
+}
+.paleta-muestras i:first-child {
+  margin-left: 0;
+}
+
+/* Celular: más chicos, uno arriba del otro en el margen derecho.
+   El selector Hoy/Mes/Año se angosta para no quedar nunca debajo de ellos. */
+@media (max-width: 768px) {
+  .controles-tema {
+    top: max(10px, env(safe-area-inset-top, 0px));
+    right: max(8px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+  .control-tema-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+  .paleta-menu {
+    top: 0;
+    right: 46px;
+    max-width: calc(100vw - 70px);
+  }
+  body.con-controles-tema .ViewSelector {
+    max-width: calc(100vw - 116px);
+  }
+}
