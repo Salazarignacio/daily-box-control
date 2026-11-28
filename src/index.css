@@ -79,7 +79,7 @@ body.dark-mode .days input:read-only {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   scroll-behavior: smooth;
 }
 
@@ -372,8 +372,9 @@ body {
 }
 
 .v-total, .g-total {
-  font-family: 'JetBrains Mono', monospace; 
-  font-weight: 900;
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
   font-size: 0.9rem;
 }
 
