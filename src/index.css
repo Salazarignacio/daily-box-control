@@ -1,74 +1,77 @@
 :root {
-  --primary-dark: #1e293b;   
-  --accent-gold: #f59e0b;    /* brand orange */
-  --accent-gold-hover: #d97706;
+  --primary-dark: var(--n-800);   
+  --accent-gold: var(--acento);    /* brand orange */
+  --accent-gold-hover: var(--acento-hover);
   --bg-main: #fcfbfb;        
-  --card-bg: #f8fafc;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
+  --card-bg: var(--n-50);
+  --text-main: var(--n-900);
+  --text-muted: var(--n-500);
   --success: #22c55e;         
   --danger: #fb7185;          
-  --border-color: #cbd5e1;
-  --header-text: #0f172a;
+  --border-color: var(--n-300);
+  --header-text: var(--n-900);
   --selector-bg: rgba(0, 0, 0, 0.04);
   --selector-border: rgba(0, 0, 0, 0.08);
-  --selector-text: #64748b;
-  --selector-active-bg: #f59e0b;
-  --selector-active-text: white;
+  --selector-text: var(--n-500);
+  --selector-active-bg: var(--acento);
+  --selector-active-text: var(--texto-sobre-ppal);
 }
 
 body.light-mode {
+  --accent-gold: var(--acento);
+  --accent-gold-hover: var(--acento-hover);
   --bg-main: #fcfbfb;        /* Tono arena del panel POS */
   --primary-dark: #fcfbfb;
-  --header-text: #0f172a;
+  --header-text: var(--n-900);
   --selector-bg: rgba(0, 0, 0, 0.04);
   --selector-border: rgba(0, 0, 0, 0.08);
-  --selector-text: #64748b;
-  --selector-active-bg: #f59e0b;
-  --selector-active-text: white;
+  --selector-text: var(--n-500);
+  --selector-active-bg: var(--acento);
+  --selector-active-text: var(--texto-sobre-ppal);
   --card-bg: white;
-  --border-color: #cbd5e1;
-  --text-main: #0f172a;
+  --border-color: var(--n-300);
+  --text-main: var(--n-900);
   --month-header-bg: #fcfbfb;
   --input-bg: white;
   --input-readonly-bg: #fcfbfb;
 }
 
 body.dark-mode {
-  --bg-main: #334155;        /* Slate 700 */
-  --primary-dark: #475569;   /* Slate 600 */
-  --header-text: #f8fafc;
+  --bg-main: var(--n-700);        /* Slate 700 */
+  --primary-dark: var(--n-600);   /* Slate 600 */
+  --header-text: var(--n-50);
   --selector-bg: rgba(255, 255, 255, 0.12);
   --selector-border: rgba(255, 255, 255, 0.15);
-  --selector-text: #cbd5e1;
-  --selector-active-bg: #f59e0b; 
-  --selector-active-text: #1e293b;
-  --card-bg: #1e293b;        /* Slate 800 */
-  --border-color: #475569;
-  --text-main: #f8fafc;
-  --text-muted: #cbd5e1;
-  --month-header-bg: #475569;
-  --accent-gold: #f59e0b;
+  --selector-text: var(--n-300);
+  --selector-active-bg: var(--acento); 
+  --selector-active-text: var(--texto-sobre-ppal);
+  --card-bg: var(--n-800);        /* Slate 800 */
+  --border-color: var(--n-600);
+  --text-main: var(--n-50);
+  --text-muted: var(--n-300);
+  --month-header-bg: var(--n-600);
+  --accent-gold: var(--acento);
+  --accent-gold-hover: var(--acento-hover);
   --input-bg: white;         
-  --input-readonly-bg: #f1f5f9;
+  --input-readonly-bg: var(--n-100);
 }
 
 /* Solo para el modo oscuro, ajustamos los inputs de los formularios */
 body.dark-mode .days .section-card,
 body.dark-mode .login-container .section-card {
-  background: #1e293b;       
+  background: var(--n-800);       
 }
 
 body.dark-mode .days input.number, 
 body.dark-mode .days input.text,
 body.dark-mode .login-container input.text {
-  background: #334155 !important; 
-  border-color: #475569;
-  color: #f8fafc;
+  background: var(--n-700) !important; 
+  border-color: var(--n-600);
+  color: var(--n-50);
 }
 
 body.dark-mode .days input:read-only {
-  background: #1e293b !important; 
+  background: var(--n-800) !important; 
   opacity: 0.8;
 }
 
@@ -426,9 +429,9 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--n-300);
   border-radius: 10px;
-  border: 2px solid #e2e8f0;
+  border: 2px solid var(--n-200);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -438,7 +441,7 @@ body {
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-color: var(--n-300) transparent;
 }
 
 .YearSelector {
@@ -461,7 +464,7 @@ body {
 .YearSelector label {
   font-size: 0.7rem;
   font-weight: 800;
-  color: #94a3b8;
+  color: var(--n-400);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -636,18 +639,18 @@ body {
 
 /* Ajustes específicos para el login en modo oscuro */
 body.dark-mode .login-overlay .section-card {
-  background: #1e293b;
-  border-color: #334155;
+  background: var(--n-800);
+  border-color: var(--n-700);
 }
 
 body.dark-mode .login-overlay input.text {
-  background: #334155 !important;
-  color: #f8fafc;
-  border-color: #475569;
+  background: var(--n-700) !important;
+  color: var(--n-50);
+  border-color: var(--n-600);
 }
 
 body.dark-mode .login-overlay input::placeholder {
-  color: #94a3b8;
+  color: var(--n-400);
 }
 
 .TodayContainer {
@@ -686,7 +689,7 @@ body.dark-mode .login-overlay input::placeholder {
 .dayListButton:hover {
   background: var(--accent-gold);
   border-color: var(--accent-gold);
-  color: white;
+  color: var(--texto-sobre-ppal);
 }
 
 .dayListButton.has-data {
@@ -719,7 +722,7 @@ body.dark-mode .login-overlay input::placeholder {
   left: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: rgba(15, 23, 42, 0.85);
+  background: color-mix(in srgb, var(--n-900) 85%, transparent);
   backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
@@ -788,7 +791,7 @@ body.dark-mode .login-overlay input::placeholder {
   justify-content: center;
   background: var(--accent-gold) !important;
   border-radius: 50%;
-  color: #1e293b !important;
+  color: var(--n-800) !important;
   font-weight: bold;
   cursor: pointer;
   border: none !important;
@@ -865,7 +868,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 
 .btn-add {
   background: var(--accent-gold);
-  color: white;
+  color: var(--texto-sobre-ppal);
   border: none;
   border-radius: 50%;
   width: 1.8rem;
@@ -889,7 +892,7 @@ ul { list-style: none; padding: 0; margin: 0; }
   width: 100%;
   height: 3.5rem;
   background: var(--accent-gold);
-  color: white;
+  color: var(--texto-sobre-ppal);
   border: none;
   border-radius: 1rem;
   font-weight: 800;
@@ -1088,7 +1091,7 @@ input:focus:not(:read-only) {
 }
 
 .btn-toggle-stats, .btn-open-sheet {
-  background: rgba(30, 41, 59, 0.1);
+  background: color-mix(in srgb, var(--n-800) 10%, transparent);
   border: none;
   color: var(--primary-dark);
   padding: 0.4rem 0.6rem;
@@ -1102,14 +1105,14 @@ input:focus:not(:read-only) {
 }
 
 .btn-toggle-stats:hover, .btn-open-sheet:hover {
-  background: rgba(30, 41, 59, 0.2);
+  background: color-mix(in srgb, var(--n-800) 20%, transparent);
   transform: scale(1.05);
 }
 
 .btn-add-monthly {
   background: var(--accent-gold);
   border: none;
-  color: white;
+  color: var(--texto-sobre-ppal);
   width: 2rem;
   height: 2rem;
   border-radius: 50%;

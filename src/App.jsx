@@ -25,11 +25,12 @@ function App() {
     seedTestUsers('liLM1DTsTybLpA2YI2kehB8XBuS2', 'ZUFsYDMDyMb001BrGObo3MVaKOC3');
   }, []);
 
-  // Escuchar mensajes del padre para cambiar de tema dinámicamente
+  // Escuchar mensajes del POS para cambiar tema y paleta de colores en el momento
   useEffect(() => {
     const handleMessage = (e) => {
       if (e.data && e.data.type === "THEME_CHANGE") {
-        setIsDarkMode(e.data.theme === "dark");
+        if (e.data.theme) setIsDarkMode(e.data.theme === "dark");
+        if (e.data.paleta) document.documentElement.dataset.paleta = e.data.paleta;
       }
     };
     window.addEventListener("message", handleMessage);
