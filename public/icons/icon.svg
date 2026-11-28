@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Control de Caja Diario</title>
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="hoja" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fef3c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
+  <!-- Sombra suave de la hoja -->
+  <rect x="140" y="160" width="232" height="226" rx="38" fill="#92400e" opacity="0.18"/>
+  <!-- Hoja de calendario (dentro de la zona segura de los íconos adaptables) -->
+  <rect x="136" y="150" width="240" height="228" rx="38" fill="url(#hoja)"/>
+  <path d="M136 188a38 38 0 0 1 38-38h164a38 38 0 0 1 38 38v26H136z" fill="#1e293b"/>
+  <!-- Anillos -->
+  <rect x="186" y="124" width="26" height="56" rx="13" fill="#1e293b"/>
+  <rect x="300" y="124" width="26" height="56" rx="13" fill="#1e293b"/>
+  <rect x="192" y="130" width="14" height="44" rx="7" fill="#fbbf24"/>
+  <rect x="306" y="130" width="14" height="44" rx="7" fill="#fbbf24"/>
+  <!-- Signo $ -->
+  <text x="256" y="350" text-anchor="middle" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-size="148" font-weight="800" fill="#d97706">$</text>
+</svg>

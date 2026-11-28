@@ -1,4 +1,4 @@
-const CACHE_NAME = 'box-control-v2';
+const CACHE_NAME = 'box-control-v3';
 const OFFLINE_URL = '/index.html';
 
 // Archivos básicos para que la app cargue (mínimo shell)
@@ -6,7 +6,9 @@ const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/logo.svg'
+  '/icons/icon.svg',
+  '/icons/icon-192.png',
+  '/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
