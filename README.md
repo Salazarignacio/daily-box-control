@@ -19,6 +19,10 @@
 *   **📑 Sincronización en Tiempo Real:** Todos los datos se guardan en **Firebase Firestore** y se exportan automáticamente a una **Planilla de Google Sheets**.
 *   **📈 Resumen Mensual Visual:** Barra de progreso de gastos vs. ventas y cálculo automático de **Rendimiento Neto**.
 *   **📱 Mobile First:** Interfaz optimizada para el uso diario desde celulares en el punto de venta.
+*   **📲 Instalable como app:** Ícono propio para la pantalla de inicio de Android y iPhone (PWA), con nombre "Caja Diaria".
+*   **🎨 Modo claro/oscuro y 5 paletas de colores:** Ámbar, Naranja tostado, Verde caja, Azul tinta y Ciruela. Abierta directo, se eligen con los botones de arriba a la derecha y quedan guardadas en el dispositivo; si no se elige nada, sigue el modo del sistema.
+*   **🔗 Integración con el POS:** El [POS](https://github.com/Salazarignacio/POS-app-frontend) la muestra en su pestaña **Balance** y le pasa su modo y su paleta (por `?theme=` y `?paleta=`, y en vivo con `postMessage`), así las dos apps se ven iguales.
+*   **📅 Fechas en español en cualquier dispositivo:** Cada día se guarda con su fecha en texto ("27 de noviembre de 2026"), siempre en español aunque el celular esté en otro idioma, para que todos los equipos vean los mismos datos.
 
 ![alt text](image.png)
 ![alt text](image-1.png)
@@ -27,7 +31,7 @@
 
 ## 🛠️ Stack Tecnológico
 
-*   **Frontend:** React (Vite)
+*   **Frontend:** React (Vite), letra Outfit (la misma del POS)
 *   **Autenticación:** Firebase Auth
 *   **Animaciones:** Framer Motion
 *   **Backend & DB:** Firebase Firestore
@@ -171,7 +175,19 @@ VITE_DB_FIRE=tu_coleccion_de_firebase
 VITE_GOOGLE_SHEETS_URL=tu_url_de_google_script
 VITE_SHEET_URL=tu_url_de_la_planilla_de_visualizacion
 VITE_ENABLE_AUTH=true (Activa/Desactiva el login para demos)
+VITE_RESTRICT_CLIENT=true (Opcional: oculta las cifras de rentabilidad al perfil CLIENT)
 ```
+
+> Sin `VITE_DB_FIRE` la app muestra el calendario pero **no lee ni guarda datos**. La conexión al proyecto de Firebase está en `src/components/SendData/fbConfig.js`; la variable elige la colección.
+
+### Desarrollo local
+```bash
+npm install
+npm run dev
+```
+
+### Paletas de colores
+Las paletas están en `src/paletas.css` y son una copia de las del POS (`POS-app-frontend/src/style/Paletas.css`): si se cambia una, hay que cambiar la otra.
 
 ---
 
