@@ -693,10 +693,21 @@ body.dark-mode .login-overlay input::placeholder {
   color: var(--texto-sobre-ppal);
 }
 
+/* Día con datos cargados: tinte del color de la paleta (también en modo oscuro) */
 .dayListButton.has-data {
-  background: #fef9c3;
+  background: color-mix(in srgb, var(--accent-gold) 16%, var(--card-bg));
   border-color: var(--accent-gold);
-  color: #854d0e;
+  color: var(--acento-oscuro);
+}
+
+body.dark-mode .dayListButton.has-data {
+  background: color-mix(in srgb, var(--accent-gold) 22%, var(--card-bg));
+  color: var(--accent-gold);
+}
+
+.dayListButton.has-data:hover {
+  background: var(--accent-gold);
+  color: var(--texto-sobre-ppal);
 }
 
 .dayListButton.empty {
@@ -1048,7 +1059,7 @@ input.number:read-only, input.text:read-only {
 input:focus:not(:read-only) {
   background: var(--bg-main);
   border-color: var(--accent-gold);
-  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.1);
+  box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.18);
   outline: none;
 }
 
