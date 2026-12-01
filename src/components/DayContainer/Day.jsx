@@ -5,7 +5,7 @@ import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
 import { formatNumber, parseNumber, getNum } from "../../utils/format";
 import { ThemeContext } from "../../App";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -42,6 +42,8 @@ export default function Day({
         }
       });
     }
+    // Solo al abrir el día: después el efectivo inicial lo edita el usuario
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- LÓGICA DE LISTAS MINIMALISTAS ---

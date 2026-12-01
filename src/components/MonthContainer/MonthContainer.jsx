@@ -1,17 +1,34 @@
-import { useState, useContext, useEffect, useRef } from 'react';
+import { useState, useContext, useEffect, useRef, useCallback } from 'react';
 import DayContainer from '../DayContainer/DayContainer'
 import { useParams, useNavigate } from 'react-router-dom';
 import { DateTime } from 'luxon';
 import { ThemeContext } from '../../App';
-import { motion, useMotionValue, useTransform } from 'framer-motion';
-import { useAuth } from '../../context/AuthContext';
+import { motion } from 'framer-motion';
+import { useAuth } from '../../context/useAuth';
+import { componentsQuantity } from '../../utils/dias';
 
-export const componentsQuantity = (date) => {
-  const time = [];
-  for (let i = 1; i < date + 1; i++) {
-    time.push(i);
+// Audio effects using Web Audio API (No external files needed)
+const playClick = () => {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + 0.05);
+  } catch (e) {
+    console.log('Audio API not supported');
   }
-  return time;
 };
 
 export default function MonthsContainer() {
@@ -20,7 +37,7 @@ export default function MonthsContainer() {
   const navigate = useNavigate();
   const [activeView, setActiveView] = useState('day'); 
   const currentYear = parseInt(yearId);
-  const { isDarkMode, isModalOpen } = useContext(ThemeContext);
+  const { isModalOpen } = useContext(ThemeContext);
 
   const [navDate, setNavDate] = useState(DateTime.now());
   const today = DateTime.now();
@@ -29,28 +46,14 @@ export default function MonthsContainer() {
   const [touchEnd, setTouchEnd] = useState(null);
   const [animationClass, setAnimationClass] = useState('');
 
-  // Lógica para el arrastre del selector
   const selectorRef = useRef(null);
-  const x = useMotionValue(0);
 
-  const handleOpenToday = () => {
+  const handleOpenToday = useCallback(() => {
     playClick();
     setNavDate(DateTime.now());
     setAutoOpenToday(true);
     setTimeout(() => setAutoOpenToday(false), 100);
-  };
-
-  const handleDragEnd = (event, info) => {
-    if (isModalOpen) return;
-    const threshold = 50;
-    if (info.offset.x > threshold && activeView === 'day') {
-      setActiveView('year');
-      playClick();
-    } else if (info.offset.x < -threshold && activeView === 'year') {
-      setActiveView('day');
-      playClick();
-    }
-  };
+  }, []);
 
   // Generamos una lista de años
   const years = [];
@@ -62,49 +65,28 @@ export default function MonthsContainer() {
     navigate(`/months/${e.target.value}`);
   };
 
-  // Audio effects using Web Audio API (No external files needed)
-  const playClick = () => {
-    try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
 
-      oscillator.type = 'triangle';
-      oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-
-      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-
-      oscillator.start();
-      oscillator.stop(audioCtx.currentTime + 0.05);
-    } catch (e) {
-      console.log('Audio API not supported');
-    }
-  };
-
-  const nextMonth = () => {
+  // Forma funcional de setNavDate: dos flechas seguidas avanzan dos meses
+  // (antes las dos partían del mismo navDate y se avanzaba uno solo)
+  const nextMonth = useCallback(() => {
     if (isModalOpen) return;
     playClick();
     setAnimationClass('slide-left');
     setTimeout(() => {
-      setNavDate(navDate.plus({ months: 1 }));
+      setNavDate((d) => d.plus({ months: 1 }));
       setAnimationClass('slide-in-right');
     }, 200);
-  };
+  }, [isModalOpen]);
 
-  const prevMonth = () => {
+  const prevMonth = useCallback(() => {
     if (isModalOpen) return;
     playClick();
     setAnimationClass('slide-right');
     setTimeout(() => {
-      setNavDate(navDate.minus({ months: 1 }));
+      setNavDate((d) => d.minus({ months: 1 }));
       setAnimationClass('slide-in-left');
     }, 200);
-  };
+  }, [isModalOpen]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -121,7 +103,7 @@ export default function MonthsContainer() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeView, navDate, isModalOpen]);
+  }, [activeView, isModalOpen, handleOpenToday, nextMonth, prevMonth]);
 
   const minSwipeDistance = 50;
 

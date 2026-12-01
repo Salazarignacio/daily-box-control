@@ -26,7 +26,7 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
         }
       });
     }
-  }, []);
+  }, [docId]);
 
   const addRow = () => setExpenses([...expenses, { n: '', v: '' }]);
   

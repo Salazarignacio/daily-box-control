@@ -1,9 +1,8 @@
 import Day from "./Day";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { DateTime } from "luxon";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
-import { ThemeContext } from "../../App";
 import { formatNumber } from "../../utils/format";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
@@ -19,7 +18,6 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
   const [on, setOn] = useState(false);
   const [getDay, setGetDay] = useState({ ...inputs });
   const [hasData, setHasData] = useState(false);
-  const {} = useContext(ThemeContext);
 
   useEffect(() => {
     if (autoOpen) {
@@ -113,7 +111,7 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
         if (onDataLoaded) onDataLoaded(day, snapData);
       }
     });
-  }, [DB_FIRE, year, month, day, data, onDataLoaded]);
+  }, [year, month, day, data, onDataLoaded]);
 
   return (
     <div className="day-wrapper">

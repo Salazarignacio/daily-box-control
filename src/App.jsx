@@ -5,7 +5,6 @@ import { DateTime } from "luxon";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/Login/ProtectedRoute";
 import Login from "./components/Login/Login";
-import { seedTestUsers } from "./utils/seedUsers";
 import ControlesTema from "./components/ControlesTema/ControlesTema";
 import { dentroDelPos, temaInicial, temaElegido, guardarTema, aplicarPaleta } from "./utils/tema";
 
@@ -24,11 +23,6 @@ function App() {
   };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    // CORRECCIÓN: El UID correcto es liLM... (sin la 'c' inicial)
-    seedTestUsers('liLM1DTsTybLpA2YI2kehB8XBuS2', 'ZUFsYDMDyMb001BrGObo3MVaKOC3');
-  }, []);
 
   // Escuchar mensajes del POS para cambiar tema y paleta de colores en el momento
   useEffect(() => {

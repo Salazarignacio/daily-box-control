@@ -3,11 +3,11 @@ import { DateTime } from "luxon";
 import DayList from "./DayList";
 import EmptyDay from "./EmpityDay";
 import MonthlyExpenses from "./MonthlyExpenses";
-import { componentsQuantity } from "../MonthContainer/MonthContainer";
+import { componentsQuantity } from "../../utils/dias";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
-import { formatNumber, parseNumber, getNum } from "../../utils/format";
-import { useAuth } from "../../context/AuthContext";
+import { formatNumber, getNum } from "../../utils/format";
+import { useAuth } from "../../context/useAuth";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const SHEET_URL = import.meta.env.VITE_SHEET_URL;
@@ -78,6 +78,9 @@ export default function DayContainer({ month, year, autoOpenToday }) {
       };
       requestAnimationFrame(animate);
     }
+    // La animación arranca desde el valor que se ve en pantalla: si animatedTotals fuera
+    // dependencia, cada cuadro reiniciaría la animación
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showTotals, monthlyTotals]);
 
   const monthNumber = DateTime.local(year, month);
