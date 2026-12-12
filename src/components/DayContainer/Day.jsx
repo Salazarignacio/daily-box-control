@@ -1,11 +1,13 @@
 import { useState, useEffect, useContext } from "react";
-import { createPortal } from "react-dom";
 import { DateTime } from "luxon";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
 import { formatNumber, parseNumber, getNum } from "../../utils/format";
 import { ThemeContext } from "../../App";
 import { useAuth } from "../../context/useAuth";
+import Hoja from "../Formulario/Hoja";
+import { CampoMonto, ListaFilas } from "../Formulario/Campos";
+import { avisar } from "../../utils/aviso";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -68,19 +70,15 @@ export default function Day({
     updateState(key, newList);
   };
 
+  // Se copia la fila antes de cambiarla: así no se modifica el estado anterior
   const handleDynamicChange = (key, list, index, field, value) => {
-    const newList = [...list];
-    newList[index][field] = value;
+    const newList = list.map((item, i) => (i === index ? { ...item, [field]: value } : item));
     updateState(key, newList);
   };
 
-  const handleBlur = (key, list, index, field, value) => {
-    const newList = [...list];
-    if (field === 'v') {
-      const num = parseNumber(value);
-      newList[index][field] = num !== 0 ? formatNumber(num) : '';
-      updateState(key, newList);
-    }
+  const handleBlur = (key, list, index, value) => {
+    const num = parseNumber(value);
+    handleDynamicChange(key, list, index, 'v', num !== 0 ? formatNumber(num) : '');
   };
 
   const handleInputChange = (field, value) => {
@@ -138,165 +136,93 @@ export default function Day({
         gastos: total.gastos 
       };
       
-      await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sheetData) });
+      if (GOOGLE_SHEETS_URL) await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sheetData) });
       
-      alert("🚀 Sincronización Exitosa");
+      avisar("Día guardado");
       setOn(false);
     } catch (error) {
-      alert("❌ Error: " + error.message);
+      avisar(`No se pudo guardar el día (${error.message}). Revisá la conexión y probá de nuevo.`, "error");
     } finally {
       setLoading(false);
     }
   };
 
-  return createPortal(
-    <div className="days">
-      <div>
-        <div className="modal-header">
-          <p className="date">{dt.toLocaleString(DateTime.DATE_HUGE).toUpperCase()}</p>
-          <div onClick={() => setOn(false)} className="dayActive">✕</div>
-        </div>
-        
-        <div className="modal-content-body">
-          <div className="headerDay">
-            <div className="input-group">
-              <label>Efectivo Inicial</label>
-              <div className="currency-input">
-                <input 
-                  className="number" 
-                  value={inputs.efInicial || ''} 
-                  onChange={(e) => handleInputChange('efInicial', e.target.value)} 
-                  onBlur={(e) => handleInputBlur('efInicial', e.target.value)} 
-                  onFocus={(e) => e.target.select()}
-                  type="text" 
-                  inputMode="decimal"
-                  placeholder="0" 
-                />
-              </div>
-            </div>
-            <div className="input-group">
-              <label>Efectivo Final</label>
-              <div className="currency-input">
-                <input 
-                  className="number" 
-                  value={inputs.efFinal || ''} 
-                  onChange={(e) => handleInputChange('efFinal', e.target.value)} 
-                  onBlur={(e) => handleInputBlur('efFinal', e.target.value)} 
-                  onFocus={(e) => e.target.select()}
-                  type="text" 
-                  inputMode="decimal"
-                  placeholder="0" 
-                />
-              </div>
-            </div>
-          </div>
+  const lista = (key, list, titulo, puedeQuitar) => (
+    <ListaFilas
+      titulo={titulo}
+      filas={list}
+      onCambio={(idx, campo, valor) => handleDynamicChange(key, list, idx, campo, valor)}
+      onSalir={(idx, valor) => handleBlur(key, list, idx, valor)}
+      onAgregar={() => addRow(key, list)}
+      onQuitar={(idx) => removeRow(key, list, idx)}
+      puedeQuitar={puedeQuitar}
+    />
+  );
 
-          <div className="gastosContainer">
-            {/* SECCIÓN 1: EFECTIVO */}
-              <div className="section-card cash">
-                <div className="section-header">
-                  <p>💸 <strong>Gastos Efectivo</strong></p>
-                  <button onClick={() => addRow('cashExpenses', cashList)} className="btn-add">+</button>
-                </div>
-                <ul>
-                  {cashList.map((item, idx) => (
-                    <li key={idx} className="dynamic-row">
-                      <div className="row-inputs">
-                        <input type="text" value={item.n} onChange={(e) => handleDynamicChange('cashExpenses', cashList, idx, 'n', e.target.value)} className="text" placeholder="Detalle" />
-                        <div className="currency-input">
-                          <input 
-                            className="number" 
-                            type="text" 
-                            inputMode="decimal"
-                            value={item.v || ''} 
-                            onChange={(e) => handleDynamicChange('cashExpenses', cashList, idx, 'v', e.target.value)} 
-                            onBlur={(e) => handleBlur('cashExpenses', cashList, idx, 'v', e.target.value)} 
-                            onFocus={(e) => e.target.select()}
-                            placeholder="0" 
-                          />
-                        </div>
-                        <button onClick={() => removeRow('cashExpenses', cashList, idx)} className="btn-remove">🗑️</button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+  const titulo = dt.toFormat("cccc d 'de' LLLL");
 
-              <div className="vertical-stack">
-                {/* SECCIÓN 2: GASTOS DIGITALES */}
-                <div className="section-card digital-exp">
-                  <div className="section-header">
-                    <p>💳 <strong>Gastos Digitales</strong></p>
-                    <button onClick={() => addRow('digitalExpenses', digitalExpList)} className="btn-add">+</button>
-                  </div>
-                  <ul>
-                    {digitalExpList.map((item, idx) => (
-                      <li key={idx} className="dynamic-row">
-                        <div className="row-inputs">
-                          <input type="text" value={item.n} onChange={(e) => handleDynamicChange('digitalExpenses', digitalExpList, idx, 'n', e.target.value)} className="text" placeholder="Detalle" />
-                          <div className="currency-input">
-                            <input 
-                              className="number" 
-                              type="text" 
-                              inputMode="decimal"
-                              value={item.v || ''} 
-                              onChange={(e) => handleDynamicChange('digitalExpenses', digitalExpList, idx, 'v', e.target.value)} 
-                              onBlur={(e) => handleBlur('digitalExpenses', digitalExpList, idx, 'v', e.target.value)} 
-                              onFocus={(e) => e.target.select()}
-                              placeholder="0" 
-                            />
-                          </div>
-                          <button onClick={() => removeRow('digitalExpenses', digitalExpList, idx)} className="btn-remove">🗑️</button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* SECCIÓN 3: VENTAS DIGITALES */}
-                <div className="section-card sales-card">
-                  <div className="section-header">
-                    <p>💰 <strong>Ventas Digitales</strong></p>
-                    <button onClick={() => addRow('digitalSales', digitalSalesList)} className="btn-add green">+</button>
-                  </div>
-                <ul>
-                  {digitalSalesList.map((item, idx) => (
-                    <li key={idx} className="dynamic-row">
-                      <div className="row-inputs">
-                        <input type="text" value={item.n} readOnly={item.readOnly} onChange={(e) => handleDynamicChange('digitalSales', digitalSalesList, idx, 'n', e.target.value)} className="text" />
-                        <div className="currency-input">
-                          <input 
-                            className="number" 
-                            type="text" 
-                            inputMode="decimal"
-                            value={item.v || ''} 
-                            onChange={(e) => handleDynamicChange('digitalSales', digitalSalesList, idx, 'v', e.target.value)} 
-                            onBlur={(e) => handleBlur('digitalSales', digitalSalesList, idx, 'v', e.target.value)} 
-                            onFocus={(e) => e.target.select()}
-                            placeholder="0" 
-                          />
-                        </div>
-                        {!item.readOnly && <button onClick={() => removeRow('digitalSales', digitalSalesList, idx)} className="btn-remove">🗑️</button>}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-
+  return (
+    <Hoja
+      titulo={titulo.charAt(0).toUpperCase() + titulo.slice(1)}
+      subtitulo={`Caja del día, ${year}`}
+      onCerrar={() => setOn(false)}
+      pie={
+        <>
           {canSeeAll && (
-            <div className="totales">
-              <p>VENTAS <span>${formatNumber(total.ventas)}</span></p>
-              <p>GASTOS <span>${formatNumber(total.gastos)}</span></p>
+            <div className="pie-total">
+              <span>Ventas del día</span>
+              <strong>${formatNumber(total.ventas) || 0}</strong>
             </div>
           )}
-          <button onClick={sendDay} className="btn-send" disabled={loading}>
-            {loading ? "SINCRONIZANDO..." : "GUARDAR Y SINCRONIZAR"}
+          <button onClick={sendDay} className="btn-guardar" disabled={loading}>
+            {loading ? "Guardando…" : "Guardar el día"}
           </button>
+        </>
+      }
+    >
+      <section className="grupo">
+        <div className="grupo-cabecera">
+          <h3>Efectivo en caja</h3>
         </div>
-      </div>
-    </div>,
-    document.body
+        <div className="efectivo">
+          <label className="efectivo-campo" htmlFor="ef-inicial">
+            <span>Al abrir</span>
+            <CampoMonto
+              id="ef-inicial"
+              value={inputs.efInicial}
+              onChange={(v) => handleInputChange('efInicial', v)}
+              onBlur={(v) => handleInputBlur('efInicial', v)}
+            />
+          </label>
+          <label className="efectivo-campo" htmlFor="ef-final">
+            <span>Al cerrar</span>
+            <CampoMonto
+              id="ef-final"
+              value={inputs.efFinal}
+              onChange={(v) => handleInputChange('efFinal', v)}
+              onBlur={(v) => handleInputBlur('efFinal', v)}
+            />
+          </label>
+        </div>
+      </section>
+
+      {lista('cashExpenses', cashList, 'Gastos en efectivo', () => cashList.length > 1)}
+      {lista('digitalExpenses', digitalExpList, 'Gastos digitales', () => digitalExpList.length > 1)}
+      {lista('digitalSales', digitalSalesList, 'Ventas digitales')}
+
+      {canSeeAll && (
+        <section className="cuenta" aria-label="Cómo se calculan las ventas">
+          <p className="cuenta-titulo">Cuenta del día</p>
+          <dl>
+            <div><dt>Efectivo al cerrar</dt><dd>${formatNumber(getNum(inputs.efFinal)) || 0}</dd></div>
+            <div><dt>+ Gastos en efectivo</dt><dd>${formatNumber(sub1) || 0}</dd></div>
+            <div><dt>+ Ventas digitales</dt><dd>${formatNumber(subSales) || 0}</dd></div>
+            <div><dt>− Efectivo al abrir</dt><dd>${formatNumber(getNum(inputs.efInicial)) || 0}</dd></div>
+            <div className="cuenta-total"><dt>Ventas</dt><dd>${formatNumber(total.ventas) || 0}</dd></div>
+            <div className="cuenta-gastos"><dt>Gastos (efectivo y digitales)</dt><dd>${formatNumber(total.gastos) || 0}</dd></div>
+          </dl>
+        </section>
+      )}
+    </Hoja>
   );
 }

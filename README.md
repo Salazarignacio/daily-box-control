@@ -13,8 +13,8 @@
 *   **🔐 Sistema de Roles (RBAC):** Diferenciación entre perfiles **ADMIN** y **CLIENT**.
     *   *ADMIN:* Control total, visualización de ventas totales, gastos mensuales y acceso a planillas.
     *   *CLIENT:* Interfaz operativa simplificada, carga de movimientos sin acceso a cifras de rentabilidad total.
-*   **⚡ Carga Rápida (Vista "Día"):** Botón de acción directa para abrir el formulario del día de la fecha sin clics innecesarios.
-*   **🗓️ Navegación Inteligente:** Selector de vistas (Día / Mes / Año) con interfaz táctil deslizable (drag & swipe).
+*   **⚡ Carga Rápida:** Botón fijo abajo, "Cargar el día de hoy", al alcance del pulgar. El formulario muestra la cuenta del día (cómo salen las ventas) y el botón de guardar siempre a la vista.
+*   **🗓️ Navegación:** Vistas Mes y Año. En Mes se cambia con las flechas o deslizando; en Año, tocar un mes lo abre.
 *   **🇦🇷 Formato Localizado:** Manejo automático de moneda argentina (punto para miles, coma para decimales).
 *   **📑 Sincronización en Tiempo Real:** Todos los datos se guardan en **Firebase Firestore** y se exportan automáticamente a una **Planilla de Google Sheets**.
 *   **📈 Resumen Mensual Visual:** Barra de progreso de gastos vs. ventas y cálculo automático de **Rendimiento Neto**.

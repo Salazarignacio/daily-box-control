@@ -18,7 +18,7 @@ export default function Login() {
       await signInWithEmailAndPassword(auth, email, password);
       navigate('/');
     } catch (err) {
-      setError('Credenciales incorrectas o error de conexión.');
+      setError('No se pudo entrar. Revisá el email, la contraseña y la conexión.');
       console.error(err);
     } finally {
       setLoading(false);
@@ -26,82 +26,42 @@ export default function Login() {
   };
 
   return (
-    <div className="login-container" style={{ 
-      minHeight: '100vh', 
-      width: '100%', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      background: 'var(--bg-main)',
-      padding: '1rem'
-    }}>
-      <div className="section-card" style={{ 
-        maxWidth: '360px', 
-        width: '100%',
-        padding: '1.5rem 2rem', 
-        border: '1px solid var(--border-color)',
-        boxShadow: '0 4px 15px rgba(0, 0, 0, 0.05)',
-        background: 'var(--card-bg)'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-          <h2 style={{ 
-            color: 'var(--text-main)', 
-            fontWeight: '200', 
-            fontSize: '1.5rem', 
-            marginBottom: '0.4rem',
-            letterSpacing: '1px'
-          }}>
-            LOGIN
-          </h2>
-          <div style={{ 
-            width: '30px', 
-            height: '2px', 
-            background: 'var(--accent-gold)', 
-            margin: '0 auto' 
-          }}></div>
-        </div>
+    <main className="login">
+      <div className="login-tarjeta">
+        <h1>Caja diaria</h1>
+        <p className="login-sub">Entrá con la cuenta del comercio.</p>
 
-        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div className="input-group">
-            <label style={{ fontSize: '0.6rem', fontWeight: '800', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>EMAIL</label>
-            <input 
-              className="text" 
-              type="email" 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              required 
-              placeholder="usuario@correo.com"
+        <form onSubmit={handleLogin} className="login-form">
+          <label className="login-campo">
+            <span>Email</span>
+            <input
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              placeholder="nombre@correo.com"
             />
-          </div>
+          </label>
 
-          <div className="input-group">
-            <label style={{ fontSize: '0.6rem', fontWeight: '800', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>CONTRASEÑA</label>
-            <input 
-              className="text" 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              required 
-              placeholder="••••••••"
+          <label className="login-campo">
+            <span>Contraseña</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
             />
-          </div>
+          </label>
 
-          {error && (
-            <p style={{ color: 'var(--danger)', fontSize: '0.7rem', fontWeight: '700', textAlign: 'center', margin: '0.5rem 0' }}>
-              {error}
-            </p>
-          )}
+          {error && <p className="login-error" role="alert">{error}</p>}
 
-          <button 
-            className="btn-send" 
-            type="submit" 
-            disabled={loading}
-            style={{ height: '3.2rem', marginTop: '0.5rem', fontSize: '1rem' }}
-          >
-            {loading ? 'CONECTANDO...' : 'ENTRAR'}
+          <button className="btn-guardar" type="submit" disabled={loading}>
+            {loading ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }
