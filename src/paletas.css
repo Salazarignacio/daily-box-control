@@ -5,11 +5,21 @@
      para modo oscuro cuando hace falta;
    - una escala de 10 grises (--n-50 ... --n-900) teñida con el tono
      de la paleta. index.css arma sus variables a partir de estas.
-   Copia de las paletas del POS (POS-app-frontend/src/style/Paletas.css):
-   si se cambia una, cambiar la otra. El POS manda la paleta elegida por
-   ?paleta= y por postMessage; va en <html data-paleta="...">.
-   El modo oscuro es la clase .dark-mode del <body>.
+   - --acento-texto: el acento usado como letra, aro o borde. Igual a
+     --acento salvo donde no se lee sobre blanco (ámbar en modo claro).
+   - --texto-sobre-ppal: la letra encima de un botón del color principal.
+   Nacieron de las paletas del POS, pero esta app ya no depende de él:
+   se pueden cambiar acá sin tocar el POS.
+   La paleta va en <html data-paleta="...">; el modo oscuro es la clase
+   .dark-mode del <body>.
    ============================================================ */
+
+:root {
+  --acento-texto: var(--acento);
+}
+body.dark-mode {
+  --acento-texto: var(--acento);
+}
 
 /* Actual (ámbar sobre grises pizarra): es la de siempre y la de por defecto */
 :root,
@@ -18,7 +28,8 @@
   --acento-hover: #d97706;
   --acento-oscuro: #b45309;
   --acento-rgb: 245, 158, 11;
-  --texto-sobre-ppal: #ffffff;
+  /* Sobre los botones ámbar la letra es oscura: el blanco no se lee (2,1:1; oscura 8:1) */
+  --texto-sobre-ppal: #231400;
 
   --n-50: #f8fafc;
   --n-100: #f1f5f9;
@@ -30,6 +41,13 @@
   --n-700: #334155;
   --n-800: #1e293b;
   --n-900: #0f172a;
+}
+
+/* El ámbar brilla como fondo pero como letra sobre blanco no se lee (2,1:1): en modo claro
+   las letras, aros y bordes van en ámbar tostado (5:1). En oscuro el ámbar se lee bien. */
+:root:not([data-paleta]) body:not(.dark-mode),
+:root[data-paleta="actual"] body:not(.dark-mode) {
+  --acento-texto: #b45309;
 }
 
 /* Naranja tostado sobre grises piedra */
@@ -138,4 +156,12 @@
   --acento-oscuro: #c04d8f;
   --acento-rgb: 228, 138, 192;
   --texto-sobre-ppal: #2a0f20;
+}
+
+/* Ámbar en oscuro: mezclado suave con el gris azulado queda apagado. Los días cargados
+   llevan más ámbar y el número en ámbar claro para que se siga leyendo. */
+:root:not([data-paleta]) body.dark-mode,
+:root[data-paleta="actual"] body.dark-mode {
+  --tinte: color-mix(in oklab, var(--acento) 46%, var(--n-800));
+  --tinte-texto: #fef3c7;
 }

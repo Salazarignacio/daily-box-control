@@ -27,7 +27,7 @@
 }
 .control-tema-btn:focus-visible,
 .paleta-opcion:focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--acento-texto);
   outline-offset: 2px;
 }
 
@@ -35,7 +35,7 @@
   position: relative;
 }
 .paleta-btn {
-  color: var(--acento);
+  color: var(--acento-texto);
 }
 
 .paleta-menu {
@@ -82,7 +82,7 @@
 }
 .paleta-check {
   margin-left: auto;
-  color: var(--acento);
+  color: var(--acento-texto);
   font-weight: 800;
 }
 .paleta-muestras {

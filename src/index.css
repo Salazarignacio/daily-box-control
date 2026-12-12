@@ -49,7 +49,9 @@ body.dark-mode {
   --texto-3: var(--n-500);
   --positivo: #4ade80;
   --negativo: #fb7185;
-  --tinte: color-mix(in srgb, var(--acento) 22%, var(--superficie));
+  /* Mezcla en oklab, más pareja a la vista: en srgb el ámbar sobre gris azulado quedaba
+     marrón, y en oklch el tono daba la vuelta por el violeta */
+  --tinte: color-mix(in oklab, var(--acento) 30%, var(--superficie));
   --tinte-texto: var(--acento);
   --sombra-flotante: 0 10px 30px -8px rgba(0, 0, 0, 0.6);
 }
@@ -100,7 +102,7 @@ ul {
 }
 
 :focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--acento-texto);
   outline-offset: 2px;
 }
 
@@ -249,7 +251,7 @@ ul {
   text-align: center;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--texto-3);
+  color: var(--texto-2);
   padding-bottom: 2px;
 }
 
@@ -268,8 +270,10 @@ button.dia:active {
   background: var(--campo);
 }
 
+/* Días que todavía no llegaron: más claros, pero legibles con sol (4,8:1) */
 .dia.futuro {
-  color: var(--texto-3);
+  color: var(--texto-2);
+  font-weight: 500;
 }
 
 /* Día cargado: relleno con el color de la paleta */
@@ -281,7 +285,7 @@ button.dia:active {
 
 /* Hoy: aro del color de la paleta */
 .dia.hoy {
-  box-shadow: inset 0 0 0 2px var(--acento);
+  box-shadow: inset 0 0 0 2px var(--acento-texto);
   font-weight: 700;
 }
 
@@ -414,15 +418,11 @@ button.dia:active {
 }
 
 .btn-texto {
-  color: var(--acento);
+  color: var(--acento-texto);
   font-weight: 600;
   font-size: var(--t-chico);
   padding: 6px 2px;
   margin: -6px 0;
-}
-
-body.dark-mode .btn-texto {
-  color: var(--acento);
 }
 
 .btn-secundario {
@@ -458,7 +458,7 @@ body.dark-mode .btn-texto {
 }
 
 .mes-mini:active {
-  box-shadow: inset 0 0 0 2px var(--acento);
+  box-shadow: inset 0 0 0 2px var(--acento-texto);
 }
 
 .mes-mini-nombre {
@@ -778,7 +778,7 @@ body.dark-mode .btn-texto {
 .fila-detalle:focus,
 .campo-monto:focus-within {
   outline: none;
-  border-color: var(--acento);
+  border-color: var(--acento-texto);
   box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.18);
 }
 
@@ -923,7 +923,7 @@ body.dark-mode .aviso {
 
 .login-campo input:focus {
   outline: none;
-  border-color: var(--acento);
+  border-color: var(--acento-texto);
   box-shadow: 0 0 0 3px rgba(var(--acento-rgb), 0.18);
 }
 

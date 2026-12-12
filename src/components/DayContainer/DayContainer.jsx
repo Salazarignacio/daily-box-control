@@ -170,7 +170,7 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
   const gastoPorcentaje = monthlyTotals.ventas > 0 ? Math.min((monthlyTotals.gastos / monthlyTotals.ventas) * 100, 100) : 0;
   const textoCargados = diasCargados === 0
     ? 'Ningún día cargado'
-    : `${diasCargados} de ${monthNumber.daysInMonth} ${diasCargados === 1 ? 'día cargado' : 'días cargados'}`;
+    : `${diasCargados} ${diasCargados === 1 ? 'día cargado' : 'días cargados'} de ${monthNumber.daysInMonth}`;
 
   if (variante === 'mini') {
     return (
