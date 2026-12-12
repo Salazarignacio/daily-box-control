@@ -23,6 +23,7 @@ export default function Day({
   setInputs,
   setOn,
   onRefresh,
+  onGuardado,
 }) {
   const [loading, setLoading] = useState(false);
   // Hubo cambios hechos por la persona (el traspaso automático del efectivo no cuenta)
@@ -187,6 +188,7 @@ export default function Day({
       // Sin conexión el día queda en el celu y se sube solo; la planilla no se puede avisar
       if (donde === 'local') {
         avisar('Sin conexión: el día quedó guardado en este celu y se sube solo cuando vuelva la señal. La planilla de Google se actualiza la próxima vez que lo guardes con conexión.');
+        if (onGuardado) onGuardado();
         setOn(false);
         return;
       }
@@ -213,6 +215,7 @@ export default function Day({
       }
 
       avisar(planillaOk ? "Día guardado" : "Día guardado. La planilla de Google no se pudo actualizar: guardalo de nuevo más tarde.");
+      if (onGuardado) onGuardado();
       setOn(false);
     } catch (error) {
       avisar(`No se pudo guardar el día (${error.message}). Revisá la conexión y probá de nuevo.`, "error");

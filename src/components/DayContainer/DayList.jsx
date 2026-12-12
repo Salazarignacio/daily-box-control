@@ -18,6 +18,14 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
   const [on, setOn] = useState(false);
   const [getDay, setGetDay] = useState({ ...inputs });
   const [hasData, setHasData] = useState(false);
+  // Recién guardado: el cuadradito se llena con un pulso corto, para confirmar qué día quedó
+  const [recienGuardado, setRecienGuardado] = useState(false);
+
+  useEffect(() => {
+    if (!recienGuardado) return;
+    const t = setTimeout(() => setRecienGuardado(false), 900);
+    return () => clearTimeout(t);
+  }, [recienGuardado]);
 
   useEffect(() => {
     if (autoOpen) {
@@ -113,7 +121,7 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
     });
   }, [year, month, day, data, onDataLoaded]);
 
-  const clases = `dia ${hasData ? 'cargado' : ''} ${esHoy ? 'hoy' : ''} ${futuro ? 'futuro' : ''}`;
+  const clases = `dia ${hasData ? 'cargado' : ''} ${esHoy ? 'hoy' : ''} ${futuro ? 'futuro' : ''} ${recienGuardado ? 'recien-guardado' : ''}`;
 
   // En la vista Año el día es solo un cuadrito: se toca el mes entero
   if (mini) return <span className={clases} aria-hidden="true" />;
@@ -142,6 +150,7 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
           on={on}
           setOn={setOn}
           onRefresh={onRefresh}
+          onGuardado={() => setRecienGuardado(true)}
         />
       )}
     </>
