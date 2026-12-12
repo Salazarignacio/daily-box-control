@@ -8,6 +8,7 @@ import { useAuth } from "../../context/useAuth";
 import Hoja from "../Formulario/Hoja";
 import { CampoMonto, ListaFilas } from "../Formulario/Campos";
 import { avisar } from "../../utils/aviso";
+import { guardarConEspera } from "../../utils/guardar";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -22,6 +23,11 @@ export default function Day({
   onRefresh,
 }) {
   const [loading, setLoading] = useState(false);
+  // Hubo cambios hechos por la persona (el traspaso automático del efectivo no cuenta)
+  const [editado, setEditado] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(null);
+  // Cómo estaba el día al abrirlo, para volver atrás si se sale sin guardar
+  const [original] = useState(inputs);
   const { setIsModalOpen } = useContext(ThemeContext);
   const { canSeeAll } = useAuth();
 
@@ -57,6 +63,7 @@ export default function Day({
   ];
 
   const updateState = (key, newList) => {
+    setEditado(true);
     setInputs(prev => ({ ...prev, [key]: newList }));
   };
 
@@ -76,12 +83,15 @@ export default function Day({
     updateState(key, newList);
   };
 
+  // Al salir del campo solo se da formato al número: no cuenta como cambio
   const handleBlur = (key, list, index, value) => {
     const num = parseNumber(value);
-    handleDynamicChange(key, list, index, 'v', num !== 0 ? formatNumber(num) : '');
+    const newList = list.map((item, i) => (i === index ? { ...item, v: num !== 0 ? formatNumber(num) : '' } : item));
+    setInputs(prev => ({ ...prev, [key]: newList }));
   };
 
   const handleInputChange = (field, value) => {
+    setEditado(true);
     setInputs({ ...inputs, [field]: value });
   };
 
@@ -103,6 +113,45 @@ export default function Day({
   const dt = DateTime.local(year, month, day);
   const today = dt.toLocaleString(DateTime.DATE_FULL);
 
+  // Cerrar con la ✕ (o Escape): si hay cambios, se pregunta antes de perderlos
+  const pedirCerrar = () => {
+    if (!editado) return setOn(false);
+    setConfirmacion({
+      titulo: 'Tenés cambios sin guardar. Si salís, se pierden.',
+      textoNo: 'Seguir cargando',
+      textoSi: 'Salir sin guardar',
+      peligro: true,
+      onNo: () => setConfirmacion(null),
+      onSi: () => {
+        setInputs(original);
+        setOn(false);
+      },
+    });
+  };
+
+  // Antes de guardar se revisan los casos raros, que suelen ser un olvido o un número mal tipeado
+  const revisarYGuardar = () => {
+    const avisos = [];
+    if (getNum(inputs.efFinal) === 0) avisos.push('No cargaste el efectivo al cerrar.');
+    else if (total.ventas < 0) {
+      avisos.push(canSeeAll
+        ? `Las ventas dan negativas ($${formatNumber(total.ventas)}). Revisá el efectivo al abrir y al cerrar.`
+        : 'Las ventas dan negativas. Revisá el efectivo al abrir y al cerrar.');
+    }
+    if (avisos.length === 0) return sendDay();
+    setConfirmacion({
+      titulo: 'Revisá antes de guardar',
+      items: avisos,
+      textoNo: 'Volver',
+      textoSi: 'Guardar igual',
+      onNo: () => setConfirmacion(null),
+      onSi: () => {
+        setConfirmacion(null);
+        sendDay();
+      },
+    });
+  };
+
   const sendDay = async () => {
     setLoading(true);
     // Filtramos filas totalmente vacías antes de guardar y convertimos a número para la DB
@@ -120,9 +169,17 @@ export default function Day({
     };
 
     try {
+      let donde = 'servidor';
       if (DB_FIRE) {
-        await setDoc(doc(db, DB_FIRE, today), finalData);
+        donde = await guardarConEspera(setDoc(doc(db, DB_FIRE, today), finalData));
         if (onRefresh) onRefresh(day);
+      }
+
+      // Sin conexión el día queda en el celu y se sube solo; la planilla no se puede avisar
+      if (donde === 'local') {
+        avisar('Sin conexión: el día quedó guardado en este celu y se sube solo cuando vuelva la señal. La planilla de Google se actualiza la próxima vez que lo guardes con conexión.');
+        setOn(false);
+        return;
       }
       
       const monthName = dt.monthLong.charAt(0).toUpperCase() + dt.monthLong.slice(1);
@@ -136,9 +193,17 @@ export default function Day({
         gastos: total.gastos 
       };
       
-      if (GOOGLE_SHEETS_URL) await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sheetData) });
-      
-      avisar("Día guardado");
+      // La planilla es una copia: si falla, el día ya está guardado igual
+      let planillaOk = true;
+      if (GOOGLE_SHEETS_URL) {
+        try {
+          await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sheetData) });
+        } catch {
+          planillaOk = false;
+        }
+      }
+
+      avisar(planillaOk ? "Día guardado" : "Día guardado. La planilla de Google no se pudo actualizar: guardalo de nuevo más tarde.");
       setOn(false);
     } catch (error) {
       avisar(`No se pudo guardar el día (${error.message}). Revisá la conexión y probá de nuevo.`, "error");
@@ -165,7 +230,8 @@ export default function Day({
     <Hoja
       titulo={titulo.charAt(0).toUpperCase() + titulo.slice(1)}
       subtitulo={`Caja del día, ${year}`}
-      onCerrar={() => setOn(false)}
+      onCerrar={pedirCerrar}
+      confirmacion={confirmacion}
       pie={
         <>
           {canSeeAll && (
@@ -174,7 +240,7 @@ export default function Day({
               <strong>${formatNumber(total.ventas) || 0}</strong>
             </div>
           )}
-          <button onClick={sendDay} className="btn-guardar" disabled={loading}>
+          <button onClick={revisarYGuardar} className="btn-guardar" disabled={loading}>
             {loading ? "Guardando…" : "Guardar el día"}
           </button>
         </>

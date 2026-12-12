@@ -5,6 +5,7 @@ import { formatNumber, parseNumber, getNum } from "../../utils/format";
 import Hoja from "../Formulario/Hoja";
 import { ListaFilas } from "../Formulario/Campos";
 import { avisar } from "../../utils/aviso";
+import { guardarConEspera } from "../../utils/guardar";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -12,6 +13,8 @@ const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
 export default function MonthlyExpenses({ monthName, year, onClose, onRefresh }) {
   const [expenses, setExpenses] = useState([{ n: '', v: '' }]);
   const [loading, setLoading] = useState(false);
+  const [editado, setEditado] = useState(false);
+  const [confirmacion, setConfirmacion] = useState(null);
   const docId = `${monthName} ${year}_FIXED`;
 
   useEffect(() => {
@@ -30,20 +33,42 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
     }
   }, [docId]);
 
-  const addRow = () => setExpenses([...expenses, { n: '', v: '' }]);
+  const addRow = () => {
+    setEditado(true);
+    setExpenses([...expenses, { n: '', v: '' }]);
+  };
   
   const removeRow = (index) => {
     if (expenses.length <= 1) return;
+    setEditado(true);
     setExpenses(expenses.filter((_, i) => i !== index));
   };
 
-  const handleChange = (index, field, value) => {
+  const cambiar = (index, field, value) => {
     setExpenses((lista) => lista.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
 
+  const handleChange = (index, field, value) => {
+    setEditado(true);
+    cambiar(index, field, value);
+  };
+
+  // Al salir del campo solo se da formato al número: no cuenta como cambio
   const handleBlur = (index, value) => {
     const num = parseNumber(value);
-    handleChange(index, 'v', num !== 0 ? formatNumber(num) : '');
+    cambiar(index, 'v', num !== 0 ? formatNumber(num) : '');
+  };
+
+  const pedirCerrar = () => {
+    if (!editado) return onClose();
+    setConfirmacion({
+      titulo: 'Tenés cambios sin guardar. Si salís, se pierden.',
+      textoNo: 'Seguir cargando',
+      textoSi: 'Salir sin guardar',
+      peligro: true,
+      onNo: () => setConfirmacion(null),
+      onSi: onClose,
+    });
   };
 
   const totalFixed = expenses.reduce((acc, curr) => acc + getNum(curr.v), 0);
@@ -55,11 +80,15 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
         .filter(i => i.n || getNum(i.v) > 0)
         .map(i => ({ ...i, v: getNum(i.v) }));
 
+      let donde = 'servidor';
+      let planillaOk = true;
       if (DB_FIRE) {
-        await setDoc(doc(db, DB_FIRE, docId), { expenses: cleanExpenses });
+        donde = await guardarConEspera(setDoc(doc(db, DB_FIRE, docId), { expenses: cleanExpenses }));
       }
 
-      if (GOOGLE_SHEETS_URL) {
+      if (donde === 'local') {
+        avisar('Sin conexión: los gastos fijos quedaron guardados en este celu y se suben solos cuando vuelva la señal.');
+      } else if (GOOGLE_SHEETS_URL) {
         const data = { 
             type: 'monthly_fixed',
             month: monthName, 
@@ -67,10 +96,17 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
             expenses: cleanExpenses,
             total: expenses.reduce((acc, curr) => acc + getNum(curr.v), 0)
         };
-        await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        // La planilla es una copia: si falla, los gastos ya están guardados igual
+        try {
+          await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+        } catch {
+          planillaOk = false;
+        }
       }
 
-      avisar("Gastos fijos guardados");
+      if (donde === 'servidor') {
+        avisar(planillaOk ? "Gastos fijos guardados" : "Gastos fijos guardados. La planilla de Google no se pudo actualizar: guardalos de nuevo más tarde.");
+      }
       if (onRefresh) onRefresh();
       onClose();
     } catch (e) {
@@ -84,7 +120,8 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
     <Hoja
       titulo={`Gastos fijos de ${monthName.toLowerCase()}`}
       subtitulo={`Alquiler, servicios e impuestos de ${year}. Se restan del neto del mes.`}
-      onCerrar={onClose}
+      onCerrar={pedirCerrar}
+      confirmacion={confirmacion}
       pie={
         <>
           <div className="pie-total">
