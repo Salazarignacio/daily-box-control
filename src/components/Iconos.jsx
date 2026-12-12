@@ -42,6 +42,15 @@ export const IconoLuna = (p) => (
   <svg {...base} {...p}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
 );
 
+export const IconoActualizar = (p) => (
+  <svg {...base} {...p}>
+    <path d="M20 11a8 8 0 0 0-14.9-3.9L4 9" />
+    <path d="M4 4v5h5" />
+    <path d="M4 13a8 8 0 0 0 14.9 3.9L20 15" />
+    <path d="M20 20v-5h-5" />
+  </svg>
+);
+
 export const IconoPlanilla = (p) => (
   <svg {...base} {...p}>
     <rect x="4" y="3" width="16" height="18" rx="2" />

@@ -7,8 +7,10 @@ import { doc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
 import { formatNumber, getNum } from "../../utils/format";
 import { useAuth } from "../../context/useAuth";
-import { IconoAnterior, IconoSiguiente, IconoPlanilla } from "../Iconos";
+import { IconoAnterior, IconoSiguiente, IconoPlanilla, IconoActualizar } from "../Iconos";
 import { totalesPorProveedor } from "../../utils/nombres";
+import { hayPlanilla, totalesDelDia, enviarMes } from "../../utils/planilla";
+import { avisar } from "../../utils/aviso";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 
@@ -26,6 +28,9 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
   const [monthlyTotals, setMonthlyTotals] = useState({ ventas: 0, gastos: 0 });
   const [daysData, setDaysData] = useState({});
   const [fixedExpenses, setFixedExpenses] = useState(0);
+  // Gastos fijos tal como están guardados (null si el mes no tiene), para reenviarlos a la planilla
+  const [listaFijos, setListaFijos] = useState(null);
+  const [actualizando, setActualizando] = useState(false);
   const [showFixedModal, setShowFixedModal] = useState(false);
   const [showTotals, setShowTotals] = useState(false);
   const [animatedTotals, setAnimatedTotals] = useState({ ventas: 0, gastos: 0 });
@@ -37,6 +42,7 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
     setDaysData({});
     setMonthlyTotals({ ventas: 0, gastos: 0 });
     setFixedExpenses(0);
+    setListaFijos(null);
     setAnimatedTotals({ ventas: 0, gastos: 0 });
   }, [month, year]);
 
@@ -100,10 +106,12 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
       const ref = doc(db, DB_FIRE, `${fullMonthName}_FIXED`);
       getDoc(ref).then((snap) => {
         if (snap.exists()) {
-          const total = snap.data().expenses.reduce((acc, curr) => acc + getNum(curr.v), 0);
-          setFixedExpenses(total);
+          const lista = snap.data().expenses || [];
+          setFixedExpenses(lista.reduce((acc, curr) => acc + getNum(curr.v), 0));
+          setListaFijos(lista);
         } else {
           setFixedExpenses(0);
+          setListaFijos(null);
         }
       });
     }
@@ -124,11 +132,9 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
     let v = 0; let g = 0;
 
     Object.values(daysData).forEach(day => {
-      let gEfe = day.cashExpenses ? day.cashExpenses.reduce((acc, curr) => acc + getNum(curr.v), 0) : getNum(day.a) + getNum(day.b) + getNum(day.c) + getNum(day.d) + getNum(day.e) + getNum(day.f) + getNum(day.g) + getNum(day.h) + getNum(day.i) + getNum(day.j);
-      let gDig = day.digitalExpenses ? day.digitalExpenses.reduce((acc, curr) => acc + getNum(curr.v), 0) : getNum(day.uno) + getNum(day.dos) + getNum(day.tres);
-      let vDig = day.digitalSales ? day.digitalSales.reduce((acc, curr) => acc + getNum(curr.v), 0) : getNum(day.mp) + getNum(day.bsf);
-      v += (getNum(day.efFinal) + gEfe + vDig) - getNum(day.efInicial);
-      g += (gEfe + gDig);
+      const t = totalesDelDia(day);
+      v += t.ventas;
+      g += t.gastos;
     });
     setMonthlyTotals({ ventas: v, gastos: g });
   }, [daysData]);
@@ -170,6 +176,20 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
   };
 
   // Cuánto se le pagó a cada proveedor en el mes
+  // Reenvía a la planilla todo lo que la app tiene de este mes (corrige días que faltan o están mal)
+  const actualizarPlanilla = async () => {
+    setActualizando(true);
+    try {
+      const n = await enviarMes({ monthName, year, dias: daysData, gastosFijos: listaFijos });
+      const que = `${n} ${n === 1 ? 'día' : 'días'}${listaFijos ? ' y los gastos fijos' : ''}`;
+      avisar(`Planilla de ${monthName.toLowerCase()} enviada: ${que}.`);
+    } catch {
+      avisar('No se pudo enviar a la planilla. Revisá la conexión y probá de nuevo.', 'error');
+    } finally {
+      setActualizando(false);
+    }
+  };
+
   const porProveedor = useMemo(() => totalesPorProveedor(Object.values(daysData)), [daysData]);
   const proveedoresVisibles = porProveedor.slice(0, MAX_PROVEEDORES);
   const otros = porProveedor.slice(MAX_PROVEEDORES);
@@ -276,6 +296,11 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
                     )}
                   </dl>
                 </div>
+              )}
+              {hayPlanilla() && (
+                <button type="button" className="btn-secundario" onClick={actualizarPlanilla} disabled={actualizando}>
+                  <IconoActualizar width={18} height={18} /> {actualizando ? "Enviando…" : "Actualizar la planilla"}
+                </button>
               )}
               {SHEET_URL && (
                 <button type="button" className="btn-secundario" onClick={() => { playPop(); window.open(SHEET_URL, '_blank'); }}>
