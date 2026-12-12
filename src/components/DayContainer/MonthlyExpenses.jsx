@@ -6,6 +6,8 @@ import Hoja from "../Formulario/Hoja";
 import { ListaFilas } from "../Formulario/Campos";
 import { avisar } from "../../utils/aviso";
 import { guardarConEspera } from "../../utils/guardar";
+import { useProveedores } from "../../utils/proveedores";
+import { sinMarca } from "../../utils/nombres";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -14,6 +16,7 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
   const [expenses, setExpenses] = useState([{ n: '', v: '' }]);
   const [loading, setLoading] = useState(false);
   const [editado, setEditado] = useState(false);
+  const servicios = useProveedores("mensuales");
   const [confirmacion, setConfirmacion] = useState(null);
   const docId = `${monthName} ${year}_FIXED`;
 
@@ -44,8 +47,10 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
     setExpenses(expenses.filter((_, i) => i !== index));
   };
 
+  // field puede ser un nombre de campo o un objeto con varios campos a cambiar
   const cambiar = (index, field, value) => {
-    setExpenses((lista) => lista.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
+    const cambio = typeof field === 'object' ? field : { [field]: value };
+    setExpenses((lista) => lista.map((item, i) => (i === index ? { ...item, ...cambio } : item)));
   };
 
   const handleChange = (index, field, value) => {
@@ -78,13 +83,14 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
     try {
       const cleanExpenses = expenses
         .filter(i => i.n || getNum(i.v) > 0)
-        .map(i => ({ ...i, v: getNum(i.v) }));
+        .map(i => ({ ...sinMarca(i), v: getNum(i.v) }));
 
       let donde = 'servidor';
       let planillaOk = true;
       if (DB_FIRE) {
         donde = await guardarConEspera(setDoc(doc(db, DB_FIRE, docId), { expenses: cleanExpenses }));
       }
+      servicios.agregar(cleanExpenses.map((i) => i.n));
 
       if (donde === 'local') {
         avisar('Sin conexión: los gastos fijos quedaron guardados en este celu y se suben solos cuando vuelva la señal.');
@@ -129,15 +135,19 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
             <strong>${formatNumber(totalFixed) || 0}</strong>
           </div>
           <button onClick={saveMonthly} className="btn-guardar" disabled={loading}>
-            {loading ? "Guardando…" : "Guardar gastos fijos"}
+            {loading ? "Guardando…" : "Guardar"}
           </button>
         </>
       }
     >
       <ListaFilas
         titulo="Gastos fijos"
+        grupo="fijos"
         filas={expenses}
-        placeholder="Ej.: luz, alquiler"
+        proveedores={servicios.lista}
+        textoElegir="Servicio"
+        textoNuevo="+ Nuevo servicio o impuesto"
+        onOlvidar={servicios.quitar}
         onCambio={handleChange}
         onSalir={handleBlur}
         onAgregar={addRow}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { DateTime } from "luxon";
 import DayList from "./DayList";
 import MonthlyExpenses from "./MonthlyExpenses";
@@ -8,8 +8,11 @@ import { db } from "../SendData/fbConfig";
 import { formatNumber, getNum } from "../../utils/format";
 import { useAuth } from "../../context/useAuth";
 import { IconoAnterior, IconoSiguiente, IconoPlanilla } from "../Iconos";
+import { totalesPorProveedor } from "../../utils/nombres";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
+
+const MAX_PROVEEDORES = 8;
 const SHEET_URL = import.meta.env.VITE_SHEET_URL;
 
 /**
@@ -166,6 +169,11 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
     return items;
   };
 
+  // Cuánto se le pagó a cada proveedor en el mes
+  const porProveedor = useMemo(() => totalesPorProveedor(Object.values(daysData)), [daysData]);
+  const proveedoresVisibles = porProveedor.slice(0, MAX_PROVEEDORES);
+  const otros = porProveedor.slice(MAX_PROVEEDORES);
+
   const rendimientoNeto = animatedTotals.ventas - animatedTotals.gastos - fixedExpenses;
   const gastoPorcentaje = monthlyTotals.ventas > 0 ? Math.min((monthlyTotals.gastos / monthlyTotals.ventas) * 100, 100) : 0;
   const textoCargados = diasCargados === 0
@@ -244,6 +252,31 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
                   ? `Los gastos de los días son el ${gastoPorcentaje.toFixed(0)} % de las ventas`
                   : 'Todavía no hay ventas cargadas este mes'}
               </p>
+              {porProveedor.length > 0 && (
+                <div className="por-proveedor">
+                  <p className="cuenta-titulo">Gastos por proveedor</p>
+                  <dl>
+                    {proveedoresVisibles.map((p) => (
+                      <div key={p.nombre}>
+                        <dt>
+                          {p.nombre}
+                          <span className="veces">{p.veces === 1 ? '1 vez' : `${p.veces} veces`}</span>
+                        </dt>
+                        <dd>${formatNumber(p.total)}</dd>
+                      </div>
+                    ))}
+                    {otros.length > 0 && (
+                      <div>
+                        <dt>
+                          Otros
+                          <span className="veces">{otros.length} proveedores</span>
+                        </dt>
+                        <dd>${formatNumber(otros.reduce((a, p) => a + p.total, 0))}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              )}
               {SHEET_URL && (
                 <button type="button" className="btn-secundario" onClick={() => { playPop(); window.open(SHEET_URL, '_blank'); }}>
                   <IconoPlanilla width={18} height={18} /> Abrir la planilla de Google

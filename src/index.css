@@ -1052,3 +1052,89 @@ body.dark-mode .aviso {
 .btn-peligro:active:not(:disabled) {
   background: color-mix(in srgb, var(--negativo) 85%, #000);
 }
+
+/* ---------- Proveedores: desplegable y edición de la lista ---------- */
+.fila-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  /* flechita del desplegable, del color del texto secundario */
+  background-image: linear-gradient(45deg, transparent 50%, var(--texto-2) 50%),
+    linear-gradient(135deg, var(--texto-2) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 21px, calc(100% - 13px) 21px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.fila-select.vacio {
+  color: var(--texto-3);
+}
+
+.fila-select option {
+  color: var(--texto);
+  background: var(--superficie);
+}
+
+.editar-lista {
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.editar-lista p {
+  font-size: var(--t-chico);
+  color: var(--texto-2);
+  margin-bottom: 10px;
+}
+
+.editar-lista-nombres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editar-lista-vacia {
+  font-size: var(--t-chico);
+  color: var(--texto-3);
+}
+
+.editar-lista .btn-secundario {
+  margin-top: 12px;
+  min-height: 42px;
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.chip-borrar {
+  color: var(--negativo);
+  border-color: color-mix(in srgb, var(--negativo) 40%, transparent);
+}
+
+/* Gastos por proveedor dentro del resumen del mes */
+.por-proveedor {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.por-proveedor .veces {
+  font-size: 0.75rem;
+  color: var(--texto-3);
+}

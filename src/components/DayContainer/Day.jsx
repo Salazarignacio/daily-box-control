@@ -9,6 +9,8 @@ import Hoja from "../Formulario/Hoja";
 import { CampoMonto, ListaFilas } from "../Formulario/Campos";
 import { avisar } from "../../utils/aviso";
 import { guardarConEspera } from "../../utils/guardar";
+import { useProveedores } from "../../utils/proveedores";
+import { sinMarca } from "../../utils/nombres";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -30,6 +32,7 @@ export default function Day({
   const [original] = useState(inputs);
   const { setIsModalOpen } = useContext(ThemeContext);
   const { canSeeAll } = useAuth();
+  const proveedores = useProveedores("diarios");
 
   useEffect(() => {
     setIsModalOpen(true);
@@ -78,8 +81,10 @@ export default function Day({
   };
 
   // Se copia la fila antes de cambiarla: así no se modifica el estado anterior
+  // field puede ser un nombre de campo o un objeto con varios campos a cambiar
   const handleDynamicChange = (key, list, index, field, value) => {
-    const newList = list.map((item, i) => (i === index ? { ...item, [field]: value } : item));
+    const cambio = typeof field === 'object' ? field : { [field]: value };
+    const newList = list.map((item, i) => (i === index ? { ...item, ...cambio } : item));
     updateState(key, newList);
   };
 
@@ -155,9 +160,11 @@ export default function Day({
   const sendDay = async () => {
     setLoading(true);
     // Filtramos filas totalmente vacías antes de guardar y convertimos a número para la DB
-    const cleanCash = cashList.filter(i => i.n || getNum(i.v) > 0).map(i => ({...i, v: getNum(i.v)}));
-    const cleanDigExp = digitalExpList.filter(i => i.n || getNum(i.v) > 0).map(i => ({...i, v: getNum(i.v)}));
-    const cleanSales = digitalSalesList.filter(i => i.n || getNum(i.v) > 0).map(i => ({...i, v: getNum(i.v)}));
+    // sinMarca: _nuevo es solo para la pantalla (fila escribiendo un proveedor nuevo)
+    const limpiar = (lista) => lista.filter(i => i.n || getNum(i.v) > 0).map(i => ({ ...sinMarca(i), v: getNum(i.v) }));
+    const cleanCash = limpiar(cashList);
+    const cleanDigExp = limpiar(digitalExpList);
+    const cleanSales = limpiar(digitalSalesList);
 
     const finalData = { 
         ...inputs, 
@@ -174,6 +181,8 @@ export default function Day({
         donde = await guardarConEspera(setDoc(doc(db, DB_FIRE, today), finalData));
         if (onRefresh) onRefresh(day);
       }
+      // Los proveedores nuevos que se escribieron quedan en la lista para la próxima
+      proveedores.agregar([...cleanCash, ...cleanDigExp].map((i) => i.n));
 
       // Sin conexión el día queda en el celu y se sube solo; la planilla no se puede avisar
       if (donde === 'local') {
@@ -212,10 +221,13 @@ export default function Day({
     }
   };
 
-  const lista = (key, list, titulo, puedeQuitar) => (
+  const lista = (key, list, titulo, puedeQuitar, conProveedores) => (
     <ListaFilas
       titulo={titulo}
+      grupo={key}
       filas={list}
+      proveedores={conProveedores ? proveedores.lista : undefined}
+      onOlvidar={proveedores.quitar}
       onCambio={(idx, campo, valor) => handleDynamicChange(key, list, idx, campo, valor)}
       onSalir={(idx, valor) => handleBlur(key, list, idx, valor)}
       onAgregar={() => addRow(key, list)}
@@ -272,8 +284,8 @@ export default function Day({
         </div>
       </section>
 
-      {lista('cashExpenses', cashList, 'Gastos en efectivo', () => cashList.length > 1)}
-      {lista('digitalExpenses', digitalExpList, 'Gastos digitales', () => digitalExpList.length > 1)}
+      {lista('cashExpenses', cashList, 'Gastos en efectivo', () => cashList.length > 1, true)}
+      {lista('digitalExpenses', digitalExpList, 'Gastos digitales', () => digitalExpList.length > 1, true)}
       {lista('digitalSales', digitalSalesList, 'Ventas digitales')}
 
       {canSeeAll && (
