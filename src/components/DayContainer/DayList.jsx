@@ -7,7 +7,7 @@ import { formatNumber } from "../../utils/format";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 
-export default function DayList({ month, day, year, data, onDataLoaded, onRefresh, autoOpen }) {
+export default function DayList({ month, day, year, data, onDataLoaded, onRefresh, autoOpen, mini = false, esHoy = false, futuro = false }) {
   const [inputs] = useState({
     a: "", b: "", c: "", d: "", e: "", f: "", g: "", h: "", i: "", j: "",
     nA: "", nB: "", nC: "", nD: "", nE: "", nF: "", nG: "", nH: "", nI: "", nJ: "",
@@ -113,14 +113,23 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
     });
   }, [year, month, day, data, onDataLoaded]);
 
+  const clases = `dia ${hasData ? 'cargado' : ''} ${esHoy ? 'hoy' : ''} ${futuro ? 'futuro' : ''}`;
+
+  // En la vista Año el día es solo un cuadrito: se toca el mes entero
+  if (mini) return <span className={clases} aria-hidden="true" />;
+
+  const fecha = DateTime.local(year, month, day).toFormat("cccc d 'de' LLLL");
+
   return (
-    <div className="day-wrapper">
+    <>
       <button
+        type="button"
         onClick={() => { setOn(true); }}
-        className={`dayListButton ${hasData ? 'has-data' : ''}`}
+        className={clases}
+        aria-label={`${fecha}${esHoy ? ', hoy' : ''}${hasData ? ', cargado' : ', sin cargar'}`}
+        aria-current={esHoy ? 'date' : undefined}
       >
         {day}
-        {hasData && <span className="indicator"></span>}
       </button>
 
       {on && (
@@ -135,6 +144,6 @@ export default function DayList({ month, day, year, data, onDataLoaded, onRefres
           onRefresh={onRefresh}
         />
       )}
-    </div>
+    </>
   );
 }

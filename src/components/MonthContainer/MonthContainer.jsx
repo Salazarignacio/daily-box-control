@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect, useRef, useCallback } from 'react';
+import { useState, useContext, useEffect, useCallback } from 'react';
 import DayContainer from '../DayContainer/DayContainer'
 import { useParams, useNavigate } from 'react-router-dom';
 import { DateTime } from 'luxon';
@@ -6,6 +6,7 @@ import { ThemeContext } from '../../App';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../context/useAuth';
 import { componentsQuantity } from '../../utils/dias';
+import { IconoAnterior, IconoSiguiente } from '../Iconos';
 
 // Audio effects using Web Audio API (No external files needed)
 const playClick = () => {
@@ -46,25 +47,24 @@ export default function MonthsContainer() {
   const [touchEnd, setTouchEnd] = useState(null);
   const [animationClass, setAnimationClass] = useState('');
 
-  const selectorRef = useRef(null);
 
   const handleOpenToday = useCallback(() => {
     playClick();
+    setActiveView('day');
     setNavDate(DateTime.now());
     setAutoOpenToday(true);
     setTimeout(() => setAutoOpenToday(false), 100);
   }, []);
 
-  // Generamos una lista de años
-  const years = [];
-  for (let i = 2023; i <= DateTime.now().year + 10; i++) {
-    years.push(i);
-  }
+  const irAlAnio = (y) => navigate(`/months/${y}`);
 
-  const handleYearChange = (e) => {
-    navigate(`/months/${e.target.value}`);
+  // Desde la vista Año, tocar un mes lo abre en la vista Mes
+  const abrirMes = (mes) => {
+    playClick();
+    setNavDate(DateTime.local(currentYear, mes, 1));
+    setActiveView('day');
+    window.scrollTo(0, 0);
   };
-
 
   // Forma funcional de setNavDate: dos flechas seguidas avanzan dos meses
   // (antes las dos partían del mismo navDate y se avanzaba uno solo)
@@ -105,6 +105,12 @@ export default function MonthsContainer() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeView, isModalOpen, handleOpenToday, nextMonth, prevMonth]);
 
+  // La vista Año usa una columna más ancha en la compu (ver index.css)
+  useEffect(() => {
+    document.body.classList.toggle('vista-anio', activeView === 'year');
+    return () => document.body.classList.remove('vista-anio');
+  }, [activeView]);
+
   const minSwipeDistance = 50;
 
   const onTouchStart = (e) => {
@@ -131,141 +137,94 @@ export default function MonthsContainer() {
   const renderActiveView = () => {
     if (activeView === 'year') {
       return (
-        <div className="Months">
-          {componentsQuantity(12).map((a, b) => {
-            const isCurrentMonth = a === today.month && currentYear === today.year;
-            return <DayContainer 
-              key={b} 
-              month={a} 
-              year={currentYear} 
-              autoOpenToday={isCurrentMonth ? autoOpenToday : false} 
-            />;
-          })}
-        </div>
+        <section className="anio" aria-labelledby="anio-titulo">
+          <div className="mes-cabecera">
+            <h2 id="anio-titulo">{currentYear}</h2>
+            <div className="mes-flechas">
+              <button type="button" className="btn-flecha" onClick={() => irAlAnio(currentYear - 1)} aria-label="Año anterior">
+                <IconoAnterior />
+              </button>
+              <button type="button" className="btn-flecha" onClick={() => irAlAnio(currentYear + 1)} aria-label="Año siguiente">
+                <IconoSiguiente />
+              </button>
+            </div>
+          </div>
+          <div className="anio-grilla">
+            {componentsQuantity(12).map((mes) => (
+              <DayContainer key={`${mes}-${currentYear}`} month={mes} year={currentYear} variante="mini" onElegir={abrirMes} />
+            ))}
+          </div>
+        </section>
       );
     }
 
     return (
-      <div 
-        className="MonthNavigationWrapper"
+      <div
+        className={`vista-mes ${animationClass}`}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
-        <div className="MainNavigationRow">
-          <button className="nav-arrow side-arrow left" onClick={prevMonth}>‹</button>
-          
-          <div className={`SingleMonthView ${animationClass}`}>
-            <DayContainer 
-              key={`${navDate.month}-${navDate.year}`} 
-              month={navDate.month} 
-              year={navDate.year} 
-              autoOpenToday={navDate.month === today.month && navDate.year === today.year ? autoOpenToday : false}
-            />
-          </div>
-          
-          <button className="nav-arrow side-arrow right" onClick={nextMonth}>›</button>
-        </div>
-        
-        <div className="BottomNavigation">
-          <button className="nav-arrow bottom-only" onClick={prevMonth}>‹</button>
-          <span className="nav-month-label">{navDate.monthLong.toUpperCase()} {navDate.year}</span>
-          <button className="nav-arrow bottom-only" onClick={nextMonth}>›</button>
-        </div>
+        <DayContainer
+          key={`${navDate.month}-${navDate.year}`}
+          month={navDate.month}
+          year={navDate.year}
+          autoOpenToday={navDate.month === today.month && navDate.year === today.year ? autoOpenToday : false}
+          onAnterior={prevMonth}
+          onSiguiente={nextMonth}
+        />
       </div>
     );
   };
 
+  const pestania = (vista, texto) => (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={activeView === vista}
+      onClick={() => { playClick(); setActiveView(vista); }}
+      className={`pestania ${activeView === vista ? 'activa' : ''}`}
+    >
+      {activeView === vista && (
+        <motion.span
+          layoutId="pestania-activa"
+          className="pestania-fondo"
+          transition={{ type: "spring", stiffness: 500, damping: 38 }}
+        />
+      )}
+      <span className="pestania-texto">{texto}</span>
+    </button>
+  );
+
+  const hoyTexto = today.toFormat("cccc d 'de' LLLL");
+
   return (
-    <div className={activeView === 'day' ? 'day-view-layout' : 'year-view-layout'}>
-      <div className="AppHeader">
-        <div className="ViewSelector" ref={selectorRef}>
-          <button 
-            onClick={handleOpenToday}
-            className={`view-btn ${autoOpenToday ? 'active' : ''}`}
-          >
-            <span className="btn-content">
-                <span className="icon">🕒</span> 
-                <span className="text">Hoy</span>
-            </span>
-            {autoOpenToday && (
-              <motion.div 
-                layoutId="active-pill"
-                className="active-indicator-pill"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-              />
-            )}
-          </button>
-          
-          <button 
-            onClick={() => setActiveView('day')}
-            className={`view-btn ${activeView === 'day' ? 'active' : ''}`}
-          >
-            <span className="btn-content">
-                <span className="icon">🗓️</span> 
-                <span className="text">Mes</span>
-            </span>
-            {activeView === 'day' && (
-              <motion.div 
-                layoutId="active-pill"
-                className="active-indicator-pill"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-              />
-            )}
-          </button>
-          
-          <button 
-            onClick={() => setActiveView('year')}
-            className={`view-btn ${activeView === 'year' ? 'active' : ''}`}
-          >
-            <span className="btn-content">
-                <span className="icon">📅</span> 
-                <span className="text">Año</span>
-            </span>
-            {activeView === 'year' && (
-              <motion.div 
-                layoutId="active-pill"
-                className="active-indicator-pill"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-              />
-            )}
-          </button>
-        </div>
-
-        <h1>Control de Caja Diario</h1>
-
+    <div className="app">
+      <header className="barra">
+        <span className="marca">Caja diaria</span>
         {isAuthEnabled && user && (
-          <div className="user-session-header">
-            <div className="user-info">
-              <span className="user-label">USUARIO</span>
-              <span className="user-name">
-                {user.email?.split('@')[0].toUpperCase()}
-              </span>
-            </div>
-            <button 
-              onClick={logout}
-              className="btn-logout"
-              title="Cerrar Sesión"
-            >
-              ✕
-            </button>
+          <div className="sesion">
+            <span className="sesion-nombre">{user.email?.split('@')[0]}</span>
+            <button type="button" onClick={logout} className="btn-texto">Salir</button>
           </div>
         )}
+      </header>
 
-        {activeView === 'year' && (
-          <div className="YearSelector">
-            <label>Viendo el Año:</label>
-            <select value={currentYear} onChange={handleYearChange}>
-              {years.map(y => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
-          </div>
-        )}
+      <nav className="pestanias" role="tablist" aria-label="Vista">
+        {pestania('day', 'Mes')}
+        {pestania('year', 'Año')}
+      </nav>
+
+      <main className={activeView === 'year' ? 'contenido contenido-anio' : 'contenido'}>
+        {renderActiveView()}
+      </main>
+
+      <div className="accion-hoy">
+        <button type="button" className="btn-hoy" onClick={handleOpenToday}>
+          <span className="btn-hoy-texto">Cargar el día de hoy</span>
+          <span className="btn-hoy-fecha">{hoyTexto}</span>
+        </button>
       </div>
-
-      {renderActiveView()}
     </div>
   );
 }
-

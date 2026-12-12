@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PALETAS, paletaActual, aplicarPaleta } from "../../utils/tema";
+import { IconoSol, IconoLuna } from "../Iconos";
 import "./ControlesTema.css";
 
 /**
@@ -48,7 +49,7 @@ export default function ControlesTema({ isDarkMode, onCambiarTema }) {
         title={isDarkMode ? "Modo claro" : "Modo oscuro"}
         aria-label={isDarkMode ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
       >
-        {isDarkMode ? "☀️" : "🌙"}
+        {isDarkMode ? <IconoSol /> : <IconoLuna />}
       </button>
 
       <div className="paleta-selector" ref={ref}>
@@ -61,7 +62,7 @@ export default function ControlesTema({ isDarkMode, onCambiarTema }) {
           aria-expanded={abierto}
           onClick={() => setAbierto((a) => !a)}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" />
           </svg>
         </button>

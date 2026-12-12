@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/Login/ProtectedRoute";
 import Login from "./components/Login/Login";
 import ControlesTema from "./components/ControlesTema/ControlesTema";
+import Aviso from "./components/Aviso/Aviso";
 import { dentroDelPos, temaInicial, temaElegido, guardarTema, aplicarPaleta } from "./utils/tema";
 
 export const ThemeContext = createContext();
@@ -23,6 +24,11 @@ function App() {
   };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Con un formulario abierto, la página de atrás no se desplaza
+  useEffect(() => {
+    document.body.classList.toggle("con-hoja", isModalOpen);
+  }, [isModalOpen]);
 
   // Escuchar mensajes del POS para cambiar tema y paleta de colores en el momento
   useEffect(() => {
@@ -51,10 +57,15 @@ function App() {
     if (isDarkMode) {
       document.body.classList.add('dark-mode');
       document.body.classList.remove('light-mode');
+      document.documentElement.style.colorScheme = 'dark';
     } else {
       document.body.classList.add('light-mode');
       document.body.classList.remove('dark-mode');
+      document.documentElement.style.colorScheme = 'light';
     }
+    // Barra del navegador del celular del mismo color que el fondo
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--fondo').trim() || '#ffffff');
 
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [isDarkMode]);
@@ -86,6 +97,7 @@ function App() {
             } />
           </Routes>
         </BrowserRouter>
+        <Aviso />
       </ThemeContext.Provider>
     </AuthProvider>
   );

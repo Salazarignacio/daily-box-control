@@ -1,18 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
 import { DateTime } from "luxon";
 import DayList from "./DayList";
-import EmptyDay from "./EmpityDay";
 import MonthlyExpenses from "./MonthlyExpenses";
 import { componentsQuantity } from "../../utils/dias";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
 import { formatNumber, getNum } from "../../utils/format";
 import { useAuth } from "../../context/useAuth";
+import { IconoAnterior, IconoSiguiente, IconoPlanilla } from "../Iconos";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const SHEET_URL = import.meta.env.VITE_SHEET_URL;
 
-export default function DayContainer({ month, year, autoOpenToday }) {
+/**
+ * Un mes del calendario.
+ * - variante "mes": calendario grande con flechas, resumen del mes y gastos fijos.
+ * - variante "mini": cuadritos para la vista Año; tocarlo abre ese mes (onElegir).
+ */
+export default function DayContainer({ month, year, autoOpenToday, variante = "mes", onAnterior, onSiguiente, onElegir }) {
   const { canSeeAll } = useAuth();
 
   const [monthlyTotals, setMonthlyTotals] = useState({ ventas: 0, gastos: 0 });
@@ -87,10 +92,6 @@ export default function DayContainer({ month, year, autoOpenToday }) {
   const monthName = DateTime.local(year, month, 1).monthLong.charAt(0).toUpperCase() + DateTime.local(year, month, 1).monthLong.slice(1);
   const fullMonthName = `${monthName} ${year}`;
 
-  const whatDayIs = (a) => {
-    return DateTime.local(year, month, a).weekdayLong.toLocaleString(DateTime.DATE_HUGE);
-  };
-
   const loadFixedExpenses = useCallback(() => {
     if (DB_FIRE) {
       const ref = doc(db, DB_FIRE, `${fullMonthName}_FIXED`);
@@ -136,96 +137,131 @@ export default function DayContainer({ month, year, autoOpenToday }) {
     });
   }, [year, month]);
 
-  const renderCalendarItems = () => {
-    const items = [];
-    const weekdays = ["Lu", "Ma", "Mi", "Ju", "Vi", "Sa", "Do"];
-    
-    // Encabezados de los días
-    weekdays.forEach(day => {
-      items.push(
-        <div key={`header-${day}`} className="weekday-header">
-          {day}
-        </div>
-      );
-    });
+  // Lunes primero: cuántos lugares vacíos van antes del día 1
+  const vacios = DateTime.local(year, month, 1).weekday - 1;
+  const diasCargados = Object.keys(daysData).length;
 
-    const emptyMap = { "domingo": 6, "sábado": 5, "viernes": 4, "jueves": 3, "miércoles": 2, "martes": 1, "lunes": 0 };
-    const emptiesCount = emptyMap[whatDayIs(1)] || 0;
-    for (let i = 0; i < emptiesCount; i++) items.push(<EmptyDay key={`empty-${i}`} />);
+  const renderDias = (mini) => {
+    const items = [];
+    for (let i = 0; i < vacios; i++) items.push(<span key={`vacio-${i}`} className="dia vacio" aria-hidden="true" />);
     componentsQuantity(monthNumber.daysInMonth).forEach((d) => {
-      const isToday = d === today.day && month === today.month && year === today.year;
-      items.push(<DayList key={`day-${d}`} day={d} month={month} year={year} data={daysData[d]} onDataLoaded={handleDataLoaded} onRefresh={refreshDay} autoOpen={isToday ? autoOpenToday : false} />);
+      const fecha = DateTime.local(year, month, d);
+      const isToday = fecha.hasSame(today, 'day');
+      items.push(
+        <DayList
+          key={`day-${d}`}
+          day={d}
+          month={month}
+          year={year}
+          data={daysData[d]}
+          onDataLoaded={handleDataLoaded}
+          onRefresh={refreshDay}
+          autoOpen={isToday ? autoOpenToday : false}
+          mini={mini}
+          esHoy={isToday}
+          futuro={fecha > today}
+        />
+      );
     });
     return items;
   };
 
-  const rendimientoNeto = monthlyTotals.ventas - monthlyTotals.gastos - fixedExpenses;
+  const rendimientoNeto = animatedTotals.ventas - animatedTotals.gastos - fixedExpenses;
   const gastoPorcentaje = monthlyTotals.ventas > 0 ? Math.min((monthlyTotals.gastos / monthlyTotals.ventas) * 100, 100) : 0;
+  const textoCargados = diasCargados === 0
+    ? 'Ningún día cargado'
+    : `${diasCargados} de ${monthNumber.daysInMonth} ${diasCargados === 1 ? 'día cargado' : 'días cargados'}`;
+
+  if (variante === 'mini') {
+    return (
+      <button type="button" className="mes-mini" onClick={() => onElegir && onElegir(month)} aria-label={`${monthName}: ${textoCargados}. Abrir el mes`}>
+        <span className="mes-mini-nombre">{monthName}</span>
+        <span className="mes-mini-cuenta">{diasCargados > 0 ? `${diasCargados} días` : 'Sin cargar'}</span>
+        <span className="mes-mini-grilla">{renderDias(true)}</span>
+      </button>
+    );
+  }
 
   return (
-    <div className="Contenedor">
-      <div className="MonthHeader">
-        <h1>{monthName.toUpperCase()}</h1>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {canSeeAll && (
-            <>
-              <button 
-                onClick={() => { playPop(); setShowTotals(!showTotals); }} 
-                className="btn-toggle-stats"
-                title="Ver totales del mes"
-              >
-                {showTotals ? '👁️' : '📊'}
-              </button>
-              <button 
-                onClick={() => { playPop(); window.open(SHEET_URL, '_blank'); }} 
-                className="btn-open-sheet"
-                title="Abrir Planilla Google"
-              >
-                📄
-              </button>
-              <button 
-                onClick={() => { playPop(); setShowFixedModal(true); }} 
-                className="btn-add-monthly"
-                title="Añadir gastos fijos"
-              >
-                +
-              </button>
-            </>
-          )}
+    <section className="mes" aria-labelledby={`mes-${month}-${year}`}>
+      <div className="mes-cabecera">
+        <div>
+          <h2 id={`mes-${month}-${year}`}>{fullMonthName}</h2>
+          <p className="mes-cargados">{textoCargados}</p>
+        </div>
+        <div className="mes-flechas">
+          <button type="button" className="btn-flecha" onClick={onAnterior} aria-label="Mes anterior">
+            <IconoAnterior />
+          </button>
+          <button type="button" className="btn-flecha" onClick={onSiguiente} aria-label="Mes siguiente">
+            <IconoSiguiente />
+          </button>
         </div>
       </div>
-      
-      {showTotals && (
-        <div className="MonthlySummary" style={{ animation: 'modalShow 0.3s ease', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span className="v-total">V: ${formatNumber(animatedTotals.ventas)}</span>
-                <span className="g-total">G: ${formatNumber(animatedTotals.gastos)}</span>
+
+      <div className="calendario">
+        {["L", "M", "M", "J", "V", "S", "D"].map((d, i) => (
+          <span key={i} className="dia-semana" aria-hidden="true">{d}</span>
+        ))}
+        {renderDias(false)}
+      </div>
+
+      {canSeeAll && (
+        <div className="resumen">
+          <button
+            type="button"
+            className="resumen-toggle"
+            aria-expanded={showTotals}
+            onClick={() => { playPop(); setShowTotals(!showTotals); }}
+          >
+            {showTotals ? 'Ocultar el resumen' : `Ver el resumen de ${monthName.toLowerCase()}`}
+          </button>
+
+          {showTotals && (
+            <div className="cuenta resumen-cuenta">
+              <dl>
+                <div><dt>Ventas</dt><dd className="positivo">${formatNumber(animatedTotals.ventas) || 0}</dd></div>
+                <div><dt>− Gastos de los días</dt><dd>${formatNumber(animatedTotals.gastos) || 0}</dd></div>
+                <div>
+                  <dt>
+                    − Gastos fijos
+                    <button type="button" className="btn-texto" onClick={() => { playPop(); setShowFixedModal(true); }}>
+                      Editar
+                    </button>
+                  </dt>
+                  <dd>${formatNumber(fixedExpenses) || 0}</dd>
+                </div>
+                <div className="cuenta-total">
+                  <dt>Neto</dt>
+                  <dd className={rendimientoNeto >= 0 ? 'positivo' : 'negativo'}>${formatNumber(rendimientoNeto) || 0}</dd>
+                </div>
+              </dl>
+              <div className="barra-gasto" role="img" aria-label={`Los gastos de los días son el ${gastoPorcentaje.toFixed(0)} % de las ventas`}>
+                <div className={gastoPorcentaje > 80 ? 'alto' : ''} style={{ width: `${gastoPorcentaje}%` }} />
+              </div>
+              <p className="barra-gasto-texto">
+                {monthlyTotals.ventas > 0
+                  ? `Los gastos de los días son el ${gastoPorcentaje.toFixed(0)} % de las ventas`
+                  : 'Todavía no hay ventas cargadas este mes'}
+              </p>
+              {SHEET_URL && (
+                <button type="button" className="btn-secundario" onClick={() => { playPop(); window.open(SHEET_URL, '_blank'); }}>
+                  <IconoPlanilla width={18} height={18} /> Abrir la planilla de Google
+                </button>
+              )}
             </div>
-            <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>FIJOS: ${formatNumber(fixedExpenses)}</span>
-                <span style={{ color: rendimientoNeto >= 0 ? 'var(--success)' : 'var(--danger)', borderTop: '1px solid var(--border-color)', paddingTop: '2px' }}>
-                    NETO: ${formatNumber(rendimientoNeto)}
-                </span>
-            </div>
-          </div>
-          
-          <div className="ProgressContainer" title={`${gastoPorcentaje.toFixed(1)}% de ventas en gastos`}>
-            <div className="ProgressBar" style={{ width: `${gastoPorcentaje}%`, backgroundColor: gastoPorcentaje > 80 ? 'var(--danger)' : 'var(--accent-gold)' }}></div>
-          </div>
+          )}
         </div>
       )}
 
-      <div className="DaysContainer">{renderCalendarItems()}</div>
-
       {showFixedModal && (
-        <MonthlyExpenses 
-          monthName={monthName} 
-          year={year} 
-          onClose={() => setShowFixedModal(false)} 
+        <MonthlyExpenses
+          monthName={monthName}
+          year={year}
+          onClose={() => setShowFixedModal(false)}
           onRefresh={loadFixedExpenses}
         />
       )}
-    </div>
+    </section>
   );
 }

@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { doc, setDoc, getDoc } from "firebase/firestore";
 import { db } from "../SendData/fbConfig";
 import { formatNumber, parseNumber, getNum } from "../../utils/format";
+import Hoja from "../Formulario/Hoja";
+import { ListaFilas } from "../Formulario/Campos";
+import { avisar } from "../../utils/aviso";
 
 const DB_FIRE = import.meta.env.VITE_DB_FIRE;
 const GOOGLE_SHEETS_URL = import.meta.env.VITE_GOOGLE_SHEETS_URL;
@@ -36,18 +38,12 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
   };
 
   const handleChange = (index, field, value) => {
-    const newList = [...expenses];
-    newList[index][field] = value;
-    setExpenses(newList);
+    setExpenses((lista) => lista.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   };
 
-  const handleBlur = (index, field, value) => {
-    if (field === 'v') {
-      const newList = [...expenses];
-      const num = parseNumber(value);
-      newList[index][field] = num !== 0 ? formatNumber(num) : '';
-      setExpenses(newList);
-    }
+  const handleBlur = (index, value) => {
+    const num = parseNumber(value);
+    handleChange(index, 'v', num !== 0 ? formatNumber(num) : '');
   };
 
   const totalFixed = expenses.reduce((acc, curr) => acc + getNum(curr.v), 0);
@@ -74,65 +70,43 @@ export default function MonthlyExpenses({ monthName, year, onClose, onRefresh })
         await fetch(GOOGLE_SHEETS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
       }
 
-      alert("📋 Gastos mensuales actualizados");
+      avisar("Gastos fijos guardados");
       if (onRefresh) onRefresh();
       onClose();
     } catch (e) {
-      alert("❌ Error: " + e.message);
+      avisar(`No se pudieron guardar los gastos fijos (${e.message}). Revisá la conexión y probá de nuevo.`, "error");
     } finally {
       setLoading(false);
     }
   };
 
-  return createPortal(
-    <div className="days">
-      <div>
-        <div className="modal-header">
-          <p className="date">GASTOS FIJOS: {monthName.toUpperCase()}</p>
-          <div onClick={onClose} className="dayActive">✕</div>
-        </div>
-        
-        <div className="modal-content-body">
-          <div className="section-card">
-            <div className="section-header">
-              <p>🏢 <strong>Impuestos y Servicios</strong></p>
-              <button onClick={addRow} className="btn-add">+</button>
-            </div>
-            <ul>
-              {expenses.map((item, idx) => (
-                <li key={idx} className="dynamic-row">
-                  <label className="row-label">Gasto Fijo {idx + 1}</label>
-                  <div className="row-inputs">
-                    <input type="text" value={item.n} onChange={(e) => handleChange(idx, 'n', e.target.value)} className="text" placeholder="Ej: Luz, Alquiler..." />
-                    <div className="currency-input">
-                      <input 
-                        className="number" 
-                        type="text" 
-                        inputMode="decimal"
-                        value={item.v || ''} 
-                        onChange={(e) => handleChange(idx, 'v', e.target.value)} 
-                        onBlur={(e) => handleBlur(idx, 'v', e.target.value)} 
-                        onFocus={(e) => e.target.select()}
-                        placeholder="0" 
-                      />
-                    </div>
-                    <button onClick={() => removeRow(idx)} className="btn-remove">🗑️</button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+  return (
+    <Hoja
+      titulo={`Gastos fijos de ${monthName.toLowerCase()}`}
+      subtitulo={`Alquiler, servicios e impuestos de ${year}. Se restan del neto del mes.`}
+      onCerrar={onClose}
+      pie={
+        <>
+          <div className="pie-total">
+            <span>Total del mes</span>
+            <strong>${formatNumber(totalFixed) || 0}</strong>
           </div>
-
-          <div className="totales">
-            <p>TOTAL FIJOS <span>${formatNumber(totalFixed)}</span></p>
-          </div>
-          
-          <button onClick={saveMonthly} className="btn-send" disabled={loading}>
-            {loading ? "GUARDANDO..." : "GUARDAR GASTOS DEL MES"}
+          <button onClick={saveMonthly} className="btn-guardar" disabled={loading}>
+            {loading ? "Guardando…" : "Guardar gastos fijos"}
           </button>
-        </div>
-      </div>
-    </div>,
-    document.body
+        </>
+      }
+    >
+      <ListaFilas
+        titulo="Gastos fijos"
+        filas={expenses}
+        placeholder="Ej.: luz, alquiler"
+        onCambio={handleChange}
+        onSalir={handleBlur}
+        onAgregar={addRow}
+        onQuitar={removeRow}
+        puedeQuitar={() => expenses.length > 1}
+      />
+    </Hoja>
   );
 }
