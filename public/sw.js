@@ -1,4 +1,4 @@
-const CACHE_NAME = 'box-control-v3';
+const CACHE_NAME = 'box-control-v4';
 const OFFLINE_URL = '/index.html';
 
 // Archivos básicos para que la app cargue (mínimo shell)

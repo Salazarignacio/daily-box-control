@@ -1,26 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>Control de Caja Diario</title>
-  <defs>
-    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#fbbf24"/>
-      <stop offset="1" stop-color="#d97706"/>
-    </linearGradient>
-    <linearGradient id="hoja" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#fef3c7"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
-  <!-- Sombra suave de la hoja -->
-  <rect x="140" y="160" width="232" height="226" rx="38" fill="#92400e" opacity="0.18"/>
-  <!-- Hoja de calendario (dentro de la zona segura de los íconos adaptables) -->
-  <rect x="136" y="150" width="240" height="228" rx="38" fill="url(#hoja)"/>
-  <path d="M136 188a38 38 0 0 1 38-38h164a38 38 0 0 1 38 38v26H136z" fill="#1e293b"/>
-  <!-- Anillos -->
-  <rect x="186" y="124" width="26" height="56" rx="13" fill="#1e293b"/>
-  <rect x="300" y="124" width="26" height="56" rx="13" fill="#1e293b"/>
-  <rect x="192" y="130" width="14" height="44" rx="7" fill="#fbbf24"/>
-  <rect x="306" y="130" width="14" height="44" rx="7" fill="#fbbf24"/>
-  <!-- Signo $ -->
-  <text x="256" y="350" text-anchor="middle" font-family="Outfit, 'Segoe UI', Arial, sans-serif" font-size="148" font-weight="800" fill="#d97706">$</text>
+  <title>Caja diaria</title>
+  <rect width="512" height="512" rx="112" fill="#f59e0b"/>
+  <g transform="translate(256 260) scale(1) rotate(-8) translate(-256 -246)">
+    <path d="M150 116 a24 24 0 0 1 24 -24 H338 a24 24 0 0 1 24 24 V400 L348.8 384 L335.5 400 L322.2 384 L309.0 400 L295.8 384 L282.5 400 L269.2 384 L256.0 400 L242.8 384 L229.5 400 L216.2 384 L203.0 400 L189.8 384 L176.5 400 L163.2 384 L150.0 400 Z" transform="translate(0 12)" fill="#92400e" opacity="0.28"/>
+    <path d="M150 116 a24 24 0 0 1 24 -24 H338 a24 24 0 0 1 24 24 V400 L348.8 384 L335.5 400 L322.2 384 L309.0 400 L295.8 384 L282.5 400 L269.2 384 L256.0 400 L242.8 384 L229.5 400 L216.2 384 L203.0 400 L189.8 384 L176.5 400 L163.2 384 L150.0 400 Z" fill="#fffbeb"/>
+    <rect x="184" y="146" width="76" height="18" rx="9" fill="#cbd5e1"/><rect x="288" y="146" width="40" height="18" rx="9" fill="#94a3b8"/><rect x="184" y="188" width="92" height="18" rx="9" fill="#cbd5e1"/><rect x="294" y="188" width="34" height="18" rx="9" fill="#94a3b8"/><rect x="184" y="230" width="58" height="18" rx="9" fill="#cbd5e1"/><rect x="282" y="230" width="46" height="18" rx="9" fill="#94a3b8"/>
+    <line x1="186" y1="282" x2="326" y2="282" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 12"/>
+    <rect x="184" y="304" width="44" height="38" rx="10" fill="#1e293b"/>
+    <rect x="240" y="304" width="88" height="38" rx="10" fill="#d97706"/>
+  </g>
 </svg>
