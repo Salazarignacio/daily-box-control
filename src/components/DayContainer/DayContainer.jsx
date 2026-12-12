@@ -290,6 +290,7 @@ export default function DayContainer({ month, year, autoOpenToday, variante = "m
       {showFixedModal && (
         <MonthlyExpenses
           monthName={monthName}
+          month={month}
           year={year}
           onClose={() => setShowFixedModal(false)}
           onRefresh={loadFixedExpenses}

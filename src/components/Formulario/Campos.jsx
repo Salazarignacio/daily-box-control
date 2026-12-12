@@ -84,6 +84,7 @@ function SelectorNombre({ item, idx, titulo, proveedores, textoElegir, textoNuev
  * Con `proveedores`, el nombre de cada fila se elige de un desplegable (ver SelectorNombre)
  * y "Editar la lista..." muestra los guardados para sacar los que sobran (onOlvidar).
  * onCambio(idx, campo, valor) o onCambio(idx, { campo: valor, ... }).
+ * renderExtra(item, idx): una línea más debajo de la fila (la frecuencia de los gastos fijos).
  */
 export function ListaFilas({
   titulo,
@@ -100,6 +101,7 @@ export function ListaFilas({
   textoElegir = "Proveedor",
   textoNuevo = "+ Nuevo proveedor o gasto",
   onOlvidar,
+  renderExtra,
 }) {
   const [editando, setEditando] = useState(false);
 
@@ -169,6 +171,7 @@ export function ListaFilas({
                 <IconoQuitar width={18} height={18} />
               </button>
             )}
+            {renderExtra && <div className="fila-extra">{renderExtra(item, idx)}</div>}
           </li>
           );
         })}
